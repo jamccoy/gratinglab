@@ -399,6 +399,12 @@ frozen application, so it is not portable to another machine; `python tools/apps
 check --app gratinglab` reports when that virtualenv has moved. `python tools/apps.py
 icon --app gratinglab` regenerates the icon from the artwork in `gratinglab.gui.icon`.
 
+The scalar solver is also ported to JavaScript as an iPhone and iPad app,
+[gratinglab on the App Store](https://apps.apple.com/us/app/gratinglab/id6829310790),
+published by magmacrunch media, LLC. It draws where each diffraction order goes and
+computes scalar efficiencies. It has none of the AFM metrology or the rigorous
+solvers, and this package remains the reference for every formula it uses.
+
 ## Documentation
 
 | Document | Contents |
