@@ -404,6 +404,8 @@ The scalar solver is also ported to JavaScript as an iPhone and iPad app,
 published by magmacrunch media, LLC. It draws where each diffraction order goes and
 computes scalar efficiencies. It has none of the AFM metrology or the rigorous
 solvers, and this package remains the reference for every formula it uses.
+Help for the app is on its
+[support page](https://magmacrunch.com/support/gratinglab/).
 
 ## Documentation
 
