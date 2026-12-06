@@ -10,6 +10,20 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
+## 0.5.3 (2026-12-06)
+
+A documentation release: the project page now links the iOS app. Nothing a
+calculation returns has changed.
+
+### Added
+
+- **The README and the project URLs link the gratinglab iOS app**, a
+  JavaScript port of the scalar solver for iPhone and iPad, published by
+  magmacrunch media, LLC. The README paragraph, at the end of the GUI
+  section, says the app has none of the AFM metrology or the rigorous
+  solvers and that this package remains the reference for its formulas.
+  PyPI lists the link in the sidebar as "iOS app" (#92).
+
 ## 0.5.2 (2026-11-23)
 
 A patch release: a docstring fix, new checks and benchmarks, and design
