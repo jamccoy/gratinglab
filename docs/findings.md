@@ -1770,7 +1770,7 @@ are the group's and are not in this repository.
 The comparison the roadmap deferred on 2026-10-24 for want of data has now
 run. It does not validate the solvers, and the reason is not the solvers.
 
-The beamline tree was found on a third machine (neither MC1 nor MAC1), at
+The beamline tree was found on a third machine (neither MC1 nor MAC26), at
 `$ALS_DATA_ROOT`, together with the PCGrate corpus. `als_eff_meas` reduces
 `ogre_laminar_I_oct21` to 251 absolute per-order efficiencies with
 uncertainties, across orders −2 to 7 and 39 wavelengths from 1.0332 to

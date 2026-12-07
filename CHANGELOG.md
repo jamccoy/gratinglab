@@ -1674,7 +1674,7 @@ has not been signed off yet; see `docs/roadmap.md`.
 - `tests/test_measured.py` holds a worked comparison against the ported ALS
   campaign (OGRE laminar grating I, October 2021). It needs `als_eff_meas`
   and the private beamline tree, and skips without them; neither MC1 nor
-  MAC1 holds that tree, so it has not yet run.
+  MAC26 holds that tree, so it has not yet run.
 
 ## 0.1.11 (2026-10-24)
 

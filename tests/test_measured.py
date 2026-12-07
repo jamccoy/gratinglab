@@ -369,7 +369,7 @@ class TestOgreLaminarCampaign:
 
     This needs ``als_eff_meas`` importable and its private beamline tree at
     ``$ALS_DATA_ROOT`` (default ``~/Documents/Research/ALS``), and skips without
-    either. Checked 2026-10-24: neither MC1 nor MAC1 holds that tree, so it
+    either. Checked 2026-10-24: neither MC1 nor MAC26 holds that tree, so it
     has not yet run anywhere.
 
     Until ``als_eff_meas`` grows its ``to_measured()``, the conversion its
