@@ -10,6 +10,19 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
+## Unreleased
+
+### Changed
+
+- **The macOS bundles' ids are under magmacrunch.com**:
+  `com.magmacrunch.gratinglab.desktop` for the chooser, and `.efficiency`
+  and `.metrology` for the single-window bundles. They were
+  `org.gratinglab.*`, and gratinglab.com belongs to an unrelated company.
+  The suffix keeps them apart from the mobile app's
+  `com.magmacrunch.gratinglab`, since the iPad app can run on an Apple
+  Silicon Mac. A bundle built before this keeps its old id until it is
+  rebuilt with `tools/apps.py bundle`.
+
 ## 0.5.5 (2026-12-12)
 
 A patch release: the Help menu can check for a newer release. Nothing a

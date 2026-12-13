@@ -67,6 +67,10 @@ class Window:
         )
 
 
+#: Bundle ids are under magmacrunch.com, which publishes the mobile app as
+#: com.magmacrunch.gratinglab. These carry a suffix so no Mac bundle shares
+#: that id: the iPad app can run on an Apple Silicon Mac, and two apps with
+#: one id would share an identity there. gratinglab.com is not this project's.
 WINDOWS = {
     window.key: window
     for window in (
@@ -74,7 +78,7 @@ WINDOWS = {
         # then opens whichever window was asked for in the same process.
         Window("gratinglab", "gratinglab", "gratinglab",
                "gratinglab.gui.icon", "GratingLab.icns",
-               "gratinglab-app", "org.gratinglab.app"),
+               "gratinglab-app", "com.magmacrunch.gratinglab.desktop"),
         # Bundles that skip the chooser. Neither is built unless asked for by
         # name, so the Dock gets one gratinglab by default.
         #
@@ -86,10 +90,10 @@ WINDOWS = {
         # half nobody could find. The identity is now this project's.
         Window("efficiency", "gratinglab Efficiency", "gratinglab-efficiency",
                "gratinglab.gui.icon", "GratingLab.icns",
-               "gratinglab-gui", "org.gratinglab.efficiency"),
+               "gratinglab-gui", "com.magmacrunch.gratinglab.efficiency"),
         Window("metrology", "gratinglab AFM", "gratinglab-afm",
                "gratinglab.metrology.gui.icon", "afm_blaze_meas.icns",
-               "gratinglab-metrology-gui", "org.gratinglab.metrology"),
+               "gratinglab-metrology-gui", "com.magmacrunch.gratinglab.metrology"),
     )
 }
 
