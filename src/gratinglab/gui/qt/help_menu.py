@@ -10,7 +10,8 @@ either.
 
 So the menu lives here and each window installs it, the same arrangement as
 the Go menu in :mod:`gratinglab.gui.qt.launcher`: no window knows the others
-have it. After About come the mobile app's two store pages,
+have it. About is followed by Check for Updates
+(:mod:`gratinglab.gui.qt.update_dialog`), then the mobile app's two store pages,
 :data:`gratinglab.gui.docs.MOBILE_APPS`, opened in the browser. Then it
 holds one submenu per window in
 :data:`gratinglab.gui.launcher.MODES`, titled as the chooser titles it and
@@ -31,10 +32,16 @@ from __future__ import annotations
 from endstation.qt.help_menu import HELP_MENU_TITLE
 from endstation.qt.help_menu import install_help_menu as _install
 from PySide6.QtCore import QUrl
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtGui import QAction, QDesktopServices
 from PySide6.QtWidgets import QMessageBox
 
-__all__ = ["HELP_MENU_TITLE", "install_help_menu", "show_about", "show_theory"]
+__all__ = [
+    "HELP_MENU_TITLE",
+    "UPDATES_LABEL",
+    "install_help_menu",
+    "show_about",
+    "show_theory",
+]
 
 def _about_text() -> str:
     from ... import __version__, __version_date__
@@ -70,6 +77,19 @@ def _opener(page, window):
     argument's place, which is why the page is bound here instead.
     """
     return lambda: show_theory(page, window)
+
+
+#: The Help menu item that opens :mod:`gratinglab.gui.qt.update_dialog`.
+UPDATES_LABEL = "Check for Updates\u2026"
+
+
+def _update_checker(window):
+    """A callback that runs the update check, keeping its dialog alive."""
+    def run(*_):
+        from .update_dialog import check_for_updates
+
+        window._gratinglab_update_dialog = check_for_updates(window)
+    return run
 
 
 def _browser(url):
@@ -113,6 +133,12 @@ def install_help_menu(window, menu_bar=None):
             for label, page in group:
                 section.addAction(menu_label(label), _opener(page, window))
         sections[mode.key] = section
+    # Check for Updates sits with About, ahead of the separator endstation
+    # puts before the first group of pages.
+    after_about = menu.actions()[1]
+    updates_action = QAction(UPDATES_LABEL, menu)
+    updates_action.triggered.connect(_update_checker(window))
+    menu.insertAction(after_about, updates_action)
     window._gratinglab_help_sections = sections
     window._gratinglab_help_menu = menu
     return menu

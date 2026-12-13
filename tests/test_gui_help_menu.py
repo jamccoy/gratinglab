@@ -68,19 +68,25 @@ class TestEveryWindowOffersIt:
     def test_about_comes_first(self, window):
         assert labels_of(window._help_menu)[0] == "About gratinglab"
 
-    def test_the_store_pages_follow_about(self, window, monkeypatch):
-        """The mobile app's two store pages, right under About, each
-        opening its own URL in the browser."""
+    def test_check_for_updates_follows_about(self, window):
+        from gratinglab.gui.qt.help_menu import UPDATES_LABEL
+
+        assert labels_of(window._help_menu, separators=True)[:2] == [
+            "About gratinglab", UPDATES_LABEL]
+
+    def test_the_store_pages_follow_the_update_check(self, window, monkeypatch):
+        """The mobile app's two store pages, right under Check for
+        Updates, each opening its own URL in the browser."""
         from PySide6.QtGui import QDesktopServices
 
         from gratinglab.gui.docs import MOBILE_APPS
 
         top = [a for a in window._help_menu.actions() if not a.isSeparator()]
-        assert [a.text() for a in top[1:3]] == [label for label, _ in MOBILE_APPS]
+        assert [a.text() for a in top[2:4]] == [label for label, _ in MOBILE_APPS]
         opened = []
         monkeypatch.setattr(QDesktopServices, "openUrl",
                             lambda url: opened.append(url.toString()))
-        for action in top[1:3]:
+        for action in top[2:4]:
             action.trigger()
         assert opened == [url for _, url in MOBILE_APPS]
 
