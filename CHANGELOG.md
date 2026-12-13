@@ -10,6 +10,19 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
+## 0.5.5 (2026-12-12)
+
+A patch release: the Help menu can check for a newer release. Nothing a
+calculation returns has changed.
+
+### Added
+
+- **Help > Check for Updates**, under About in every window. When picked,
+  it asks PyPI for the newest release and says whether this copy is up to
+  date. If a newer one exists it shows the pip command that upgrades the
+  Python running the window, with a Copy button. It installs nothing, and
+  nothing contacts PyPI unless the item is picked (#99).
+
 ## 0.5.4 (2026-12-12)
 
 A patch release: the Android app is linked, and the Help menu links both
