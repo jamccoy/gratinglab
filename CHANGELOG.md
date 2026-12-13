@@ -10,7 +10,10 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
-## Unreleased
+## 0.5.6 (2026-12-12)
+
+A patch release: the macOS bundles get ids under magmacrunch.com. Nothing
+a calculation returns has changed.
 
 ### Changed
 
