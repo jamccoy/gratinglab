@@ -141,6 +141,7 @@ gratinglab-metrology = "gratinglab.metrology.cli:main"
 Homepage = "https://github.com/jamccoy/gratinglab"
 Changelog = "https://github.com/jamccoy/gratinglab/blob/master/CHANGELOG.md"
 "iOS app" = "https://apps.apple.com/us/app/gratinglab/id6829310790"
+"Android app" = "https://play.google.com/store/apps/details?id=com.magmacrunch.gratinglab"
 
 # Solver backends register here. A backend may live in its own distribution.
 [project.entry-points."gratinglab.solvers"]

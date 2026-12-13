@@ -10,6 +10,20 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
+## 0.5.4 (2026-12-12)
+
+A patch release: the Android app is linked, and the Help menu links both
+store pages. Nothing a calculation returns has changed.
+
+### Added
+
+- **The README and the project URLs link the gratinglab Android app** on
+  Google Play, beside the iOS app. PyPI lists it in the sidebar as
+  "Android app" (#96).
+- **The Help menu lists the app's store pages** under About, in every
+  window: "gratinglab for iPhone and iPad" and "gratinglab for
+  Android", each opening its page in the browser (#97).
+
 ## 0.5.3 (2026-12-06)
 
 A documentation release: the project page now links the iOS app. Nothing a
