@@ -68,6 +68,22 @@ class TestEveryWindowOffersIt:
     def test_about_comes_first(self, window):
         assert labels_of(window._help_menu)[0] == "About gratinglab"
 
+    def test_the_store_pages_follow_about(self, window, monkeypatch):
+        """The mobile app's two store pages, right under About, each
+        opening its own URL in the browser."""
+        from PySide6.QtGui import QDesktopServices
+
+        from gratinglab.gui.docs import MOBILE_APPS
+
+        top = [a for a in window._help_menu.actions() if not a.isSeparator()]
+        assert [a.text() for a in top[1:3]] == [label for label, _ in MOBILE_APPS]
+        opened = []
+        monkeypatch.setattr(QDesktopServices, "openUrl",
+                            lambda url: opened.append(url.toString()))
+        for action in top[1:3]:
+            action.trigger()
+        assert opened == [url for _, url in MOBILE_APPS]
+
     def test_every_page_is_listed(self, window):
         """The same pages in both windows: the menu is built from
         `gratinglab.gui.docs`, so a page added there appears in both at once

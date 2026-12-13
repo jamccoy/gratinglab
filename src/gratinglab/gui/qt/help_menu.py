@@ -10,7 +10,9 @@ either.
 
 So the menu lives here and each window installs it, the same arrangement as
 the Go menu in :mod:`gratinglab.gui.qt.launcher`: no window knows the others
-have it. After About, it holds one submenu per window in
+have it. After About come the mobile app's two store pages,
+:data:`gratinglab.gui.docs.MOBILE_APPS`, opened in the browser. Then it
+holds one submenu per window in
 :data:`gratinglab.gui.launcher.MODES`, titled as the chooser titles it and
 filled from that window's ``help`` pages, so every window's pages are a
 submenu away from every window, and a window added to ``MODES`` brings its
@@ -28,6 +30,8 @@ from __future__ import annotations
 
 from endstation.qt.help_menu import HELP_MENU_TITLE
 from endstation.qt.help_menu import install_help_menu as _install
+from PySide6.QtCore import QUrl
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QMessageBox
 
 __all__ = ["HELP_MENU_TITLE", "install_help_menu", "show_about", "show_theory"]
@@ -68,6 +72,11 @@ def _opener(page, window):
     return lambda: show_theory(page, window)
 
 
+def _browser(url):
+    """A callback taking no arguments that opens ``url`` in the browser."""
+    return lambda: QDesktopServices.openUrl(QUrl(url))
+
+
 def install_help_menu(window, menu_bar=None):
     """Add the Help menu to ``window`` and return it.
 
@@ -78,6 +87,7 @@ def install_help_menu(window, menu_bar=None):
     is also stored on the window, so a caller that forgets still cannot lose
     it.
     """
+    from ..docs import MOBILE_APPS
     from ..launcher import MODES
     from ..richtext import menu_label
 
@@ -85,6 +95,7 @@ def install_help_menu(window, menu_bar=None):
         window,
         about_title="About gratinglab",
         about_text=_about_text,
+        pages=[[(label, _browser(url)) for label, url in MOBILE_APPS]],
         menu_bar=menu_bar,
     )
     menu.addSeparator()

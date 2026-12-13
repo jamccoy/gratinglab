@@ -45,6 +45,7 @@ __all__ = [
     "display_title",
     "resolve_link",
     "REPOSITORY",
+    "MOBILE_APPS",
 ]
 
 #: Where the Help pages are in an installed package; setup.py puts them there.
@@ -52,6 +53,16 @@ _BUNDLED_THEORY = Path(__file__).resolve().parents[1] / "_docs" / "theory"
 
 #: The repository a link to anything but a Help page opens in.
 REPOSITORY = "https://github.com/jamccoy/gratinglab"
+
+#: The mobile app, a JavaScript port of the scalar solver published by
+#: magmacrunch media, LLC: its store pages, as the Help menu lists them.
+#: The README links the same two pages.
+MOBILE_APPS = (
+    ("gratinglab for iPhone and iPad",
+     "https://apps.apple.com/us/app/gratinglab/id6829310790"),
+    ("gratinglab for Android",
+     "https://play.google.com/store/apps/details?id=com.magmacrunch.gratinglab"),
+)
 
 #: Human-readable titles for known solvers. Falls back to the bare registry
 #: name for anything not listed here, so a new solver still gets a menu entry
