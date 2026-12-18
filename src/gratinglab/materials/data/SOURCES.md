@@ -1,10 +1,17 @@
 # Optical constants: none here, and where to get them
 
-This directory holds no tables, in the repository or in a release. gratinglab
-commits only data that is its own or in the public domain, and no published
-optical constants table is clearly either. CXRO's site states no data licence,
-and refractiveindex.info's files, though dedicated CC0, report other people's
-measurements.
+This directory holds no tables, in the repository or in a release, so no
+plain name such as `coating="Au"` resolves on install. gratinglab commits
+only data that is its own or in the public domain. CXRO's site states no
+data licence, so none of its tables is committed.
+
+refractiveindex.info's files are dedicated to the public domain under CC0,
+and seven of them ship beside this directory, in `../cc0_data/`, reached only
+as `coating="cc0:<Name>"`: Al, Au, Ag, Pt, MgF2 and SiO2 films, and fused
+silica, ultraviolet to infrared. They are other people's measurements, so
+each carries a `.json` naming its paper, and `docs/cc0-materials.md` lists
+them and where the sources disagree. They live under their own prefix so
+that this directory staying empty still means what it did.
 
 Until 2026-11-11 the repository carried one, `Au.txt`: a verbatim CXRO/Henke
 export of gold, 200 eV to 2 keV in 500 points, used by the test suite. It never

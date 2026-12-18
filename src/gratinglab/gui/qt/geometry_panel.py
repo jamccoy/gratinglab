@@ -180,7 +180,9 @@ class GeometryPanel(QWidget):
             'Conductivity is "tabulated" (and ignores it when "perfect"). '
             "The provenance panel shows which applies.\n"
             "Pick a table from your library, or type a model: typical:Au, "
-            "factors:SiO2@2.2, or Au@17.5 for a table at another density."
+            "factors:SiO2@2.2, or Au@17.5 for a table at another density. "
+            "cc0:Au, cc0:Al and the other bundled UV-to-IR tables need no "
+            "library."
         )
         coating.activated.connect(lambda _i: self.changed.emit())
         coating.lineEdit().editingFinished.connect(self.changed.emit)
@@ -449,4 +451,4 @@ def _value(widget: QWidget) -> str:
 
 def _is_model_name(name: str) -> bool:
     """A coating that resolves without a library file, so no listing has it."""
-    return name.startswith(("typical:", "factors:")) or "@" in name
+    return name.startswith(("typical:", "factors:", "cc0:")) or "@" in name

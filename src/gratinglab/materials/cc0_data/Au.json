@@ -1,0 +1,47 @@
+{
+  "name": "cc0:Au",
+  "material": "Au",
+  "form": "film",
+  "sample": "Evaporated gold",
+  "table": "Au.csv",
+  "columns": [
+    "wavelength (um)",
+    "n",
+    "k"
+  ],
+  "wavelength_um": [
+    0.3,
+    24.93
+  ],
+  "points": 59,
+  "source": {
+    "database": "refractiveindex.info",
+    "repository": "https://github.com/polyanskiy/refractiveindex.info-database",
+    "commit": "e6d15e364f70de1cad8a96a20f75689f2fba8b21",
+    "dataset": "database/data/main/Au/nk/Olmon-ev.yml",
+    "page": "https://refractiveindex.info/?shelf=main&book=Au&page=Olmon-ev",
+    "wavelength_um": [
+      0.3,
+      24.93
+    ],
+    "points_in_range": 448,
+    "comments": "Evaporated gold",
+    "conditions": null
+  },
+  "reference": "R. L. Olmon, B. Slovick, T. W. Johnson, D. Shelton, S.-H. Oh, G. D. Boreman, M. B. Raschke. Optical dielectric function of gold. Phys. Rev. B 86, 235147 (2012) (See Supplemental Material)",
+  "short_reference": "Olmon et al. 2012",
+  "doi": [
+    "10.1103/PhysRevB.86.235147"
+  ],
+  "license": "CC0-1.0",
+  "license_note": "The refractiveindex.info database is dedicated to the public domain under CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/). CC0 asks nothing, but the values are other people's measurements: cite the original paper and the database.",
+  "database_citation": "M. N. Polyanskiy, Refractiveindex.info database of optical constants, Sci. Data 11, 94 (2024). https://doi.org/10.1038/s41597-023-02898-2",
+  "resampling": {
+    "criterion": "normal-incidence reflectance from vacuum within tolerance, and |N - N_source| / max(1, |N_source|) within index_tolerance, n and k linear in wavelength",
+    "tolerance": 0.001,
+    "index_tolerance": 0.001,
+    "max_reflectance_error": 0.000488,
+    "max_index_error": 0.000897,
+    "checked_at": "every source point in range and every midpoint between two"
+  }
+}

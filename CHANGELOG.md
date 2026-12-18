@@ -10,6 +10,24 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
+## Unreleased
+
+### Added
+
+- **Seven bundled optical-constant tables, ultraviolet to infrared**, as
+  `coating="cc0:Al"`, `cc0:Au`, `cc0:Ag`, `cc0:Pt`, `cc0:MgF2`, `cc0:SiO2`
+  and `cc0:fused-silica`: Rakić 1995, Olmon 2012 (evaporated), Yang 2015,
+  Tselin 2024, and Franta's MgF2 film, SiO2 film and fused-silica plate, from
+  the refractiveindex.info database, which is CC0. Each covers 0.2 to 25 µm
+  where its dataset does, as a `wavelength (um), n, k` CSV with a `.json`
+  naming the dataset, paper, database commit and range, resampled so that
+  normal-incidence reflectance stays within 0.1 point of the source and the
+  index within 0.001. `materials.cc0` lists them, loads them and returns
+  interpolated `nk(name, wavelength_nm)`. A plain `"Au"` is unchanged: it
+  still means your own library, `materials.available()` does not list these,
+  and an empty library still refuses. `docs/cc0-materials.md` has the
+  sources and where they disagree; `tools/cc0_tables.py` rebuilds them.
+
 ## 0.5.7 (2026-12-18)
 
 A patch release for citation. Nothing a calculation returns has changed.

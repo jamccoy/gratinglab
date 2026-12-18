@@ -1,0 +1,47 @@
+{
+  "name": "cc0:Ag",
+  "material": "Ag",
+  "form": "film",
+  "sample": "Template-stripped silver",
+  "table": "Ag.csv",
+  "columns": [
+    "wavelength (um)",
+    "n",
+    "k"
+  ],
+  "wavelength_um": [
+    0.27,
+    24.92
+  ],
+  "points": 43,
+  "source": {
+    "database": "refractiveindex.info",
+    "repository": "https://github.com/polyanskiy/refractiveindex.info-database",
+    "commit": "e6d15e364f70de1cad8a96a20f75689f2fba8b21",
+    "dataset": "database/data/main/Ag/nk/Yang.yml",
+    "page": "https://refractiveindex.info/?shelf=main&book=Ag&page=Yang",
+    "wavelength_um": [
+      0.27,
+      24.92
+    ],
+    "points_in_range": 519,
+    "comments": "Template-stripped silver",
+    "conditions": null
+  },
+  "reference": "H. U. Yang, J. D'Archangel, M. L. Sundheimer, E. Tucker, G. D. Boreman, M. B. Raschke. Optical dielectric function of silver. Phys. Rev. B 91, 235137 (2015) (See Supplemental Material. Data taken from 'Ag_C_corrected.csv'.)",
+  "short_reference": "Yang et al. 2015",
+  "doi": [
+    "10.1103/PhysRevB.91.235137"
+  ],
+  "license": "CC0-1.0",
+  "license_note": "The refractiveindex.info database is dedicated to the public domain under CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/). CC0 asks nothing, but the values are other people's measurements: cite the original paper and the database.",
+  "database_citation": "M. N. Polyanskiy, Refractiveindex.info database of optical constants, Sci. Data 11, 94 (2024). https://doi.org/10.1038/s41597-023-02898-2",
+  "resampling": {
+    "criterion": "normal-incidence reflectance from vacuum within tolerance, and |N - N_source| / max(1, |N_source|) within index_tolerance, n and k linear in wavelength",
+    "tolerance": 0.001,
+    "index_tolerance": 0.001,
+    "max_reflectance_error": 0.000236,
+    "max_index_error": 0.000896,
+    "checked_at": "every source point in range and every midpoint between two"
+  }
+}

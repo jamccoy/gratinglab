@@ -1,0 +1,50 @@
+{
+  "name": "cc0:MgF2",
+  "material": "MgF2",
+  "form": "film",
+  "sample": "134.2 nm e-beam evaporated polycrystalline MgF2 film on c-Si",
+  "table": "MgF2.csv",
+  "columns": [
+    "wavelength (um)",
+    "n",
+    "k"
+  ],
+  "wavelength_um": [
+    0.2,
+    25.0
+  ],
+  "points": 113,
+  "source": {
+    "database": "refractiveindex.info",
+    "repository": "https://github.com/polyanskiy/refractiveindex.info-database",
+    "commit": "e6d15e364f70de1cad8a96a20f75689f2fba8b21",
+    "dataset": "database/data/main/MgF2/nk/Franta.yml",
+    "page": "https://refractiveindex.info/?shelf=main&book=MgF2&page=Franta",
+    "wavelength_um": [
+      0.0275043,
+      125.141
+    ],
+    "points_in_range": 2099,
+    "comments": "Film MgF2; Deposited by e-beam evaporation on c-Si; 134.2 nm thick film with an polycrystalline structure; Heterogenous data processing combining ellipsometric and spectrophotometric measurements; Room temperature.",
+    "conditions": {
+      "film_thickness": 1.342e-07,
+      "substrate": "c-Si"
+    }
+  },
+  "reference": "D. Franta, D. Nečas, A. Giglia, P. Franta, I. Ohlídal. Universal dispersion model for characterization of optical thin films over wide spectral range: Application to magnesium fluoride. Appl. Surf. Sci. 421, 424–429 (2017) (Numerical data kindly provided by Daniel Franta)",
+  "short_reference": "Franta et al. 2017",
+  "doi": [
+    "10.1016/j.apsusc.2016.09.149"
+  ],
+  "license": "CC0-1.0",
+  "license_note": "The refractiveindex.info database is dedicated to the public domain under CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/). CC0 asks nothing, but the values are other people's measurements: cite the original paper and the database.",
+  "database_citation": "M. N. Polyanskiy, Refractiveindex.info database of optical constants, Sci. Data 11, 94 (2024). https://doi.org/10.1038/s41597-023-02898-2",
+  "resampling": {
+    "criterion": "normal-incidence reflectance from vacuum within tolerance, and |N - N_source| / max(1, |N_source|) within index_tolerance, n and k linear in wavelength",
+    "tolerance": 0.001,
+    "index_tolerance": 0.001,
+    "max_reflectance_error": 0.000776,
+    "max_index_error": 0.0009,
+    "checked_at": "every source point in range and every midpoint between two"
+  }
+}

@@ -56,10 +56,16 @@ jobs:
           print("tables:", tables)
           print("metrology wiki pages:", len(wiki))
           print("Help pages:", len(help_pages))
-          # No optical constant tables ship, or are in the repository at all;
-          # see materials/data/SOURCES.md. This guards against one returning.
+          # No optical constant table ships under a plain name; see
+          # materials/data/SOURCES.md. This guards against one returning.
           assert not tables, f"the wheel must carry no tables: {tables}"
           assert "gratinglab/materials/data/SOURCES.md" in names
+          # The CC0 tables do ship, a CSV and its metadata each (materials/cc0.py).
+          cc0 = sorted(n for n in names if n.startswith("gratinglab/materials/cc0_data/"))
+          print("cc0 tables:", cc0)
+          for stem in ("Ag", "Al", "Au", "MgF2", "Pt", "SiO2", "fused-silica"):
+              for suffix in (".csv", ".json"):
+                  assert f"gratinglab/materials/cc0_data/{stem}{suffix}" in names, (stem, suffix)
           assert wiki, "metrology wiki missing from the wheel"
           # setup.py copies these in from docs/; see its docstring.
           assert "gratinglab/_docs/conventions.md" in names
@@ -84,6 +90,11 @@ jobs:
               assert "from_cxro_file" in str(refused)
           else:
               raise SystemExit("lookup('Au') resolved from an install that ships no tables")
+          # The bundled CC0 tables resolve with no library and no extra.
+          gold = materials.lookup("cc0:Au")
+          assert "refractiveindex.info" in gold.source, gold.source
+          assert len(materials.cc0.available()) == 7, materials.cc0.available()
+          print(gold, materials.cc0.nk("Au", 633.0))
           PY
 
       # And the way out works from an install: a table in a user library is a

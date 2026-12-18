@@ -104,6 +104,7 @@ or a mirror's `substrate`.
 | `"typical:Au"`, `"typical:C@2.0"` | The built-in approximate X-ray model, with an optional density in g/cm³ |
 | `"factors:SiO2@2.2"` | Tabulated atomic scattering factors (`Si.nff`, `O.nff` in your library), a formula and a density |
 | `"Au@17.5"` | A CXRO table from your library, rescaled to another density |
+| `"cc0:Au"` | A bundled CC0 table, ultraviolet to infrared: Al, Au, Ag, Pt, MgF2, SiO2, fused-silica ([`cc0-materials.md`](cc0-materials.md)) |
 
 ```python
 from gratinglab import materials
@@ -112,9 +113,11 @@ gold = materials.lookup("typical:Au")
 gold.n(1.0)                              # complex index at 1 nm
 materials.from_nk_file("film.csv")       # your own wavelength, n, k columns
 materials.available()                    # what is in your library
+materials.cc0.nk("Au", 633.0)            # bundled table: (n, k) at 633 nm
 ```
 
-No tables ship with the package. Asking for a wavelength outside a table's
+No tables ship under a plain name; the seven `cc0:` tables are the only
+ones in the package. Asking for a wavelength outside a table's
 range raises an error; nothing is extrapolated.
 
 ## A coating as a mirror

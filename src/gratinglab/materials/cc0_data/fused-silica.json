@@ -1,0 +1,47 @@
+{
+  "name": "cc0:fused-silica",
+  "material": "fused-silica",
+  "form": "bulk",
+  "sample": "Fused silica plate, 0.405 mm (SCHOTT Lithosil Q2)",
+  "table": "fused-silica.csv",
+  "columns": [
+    "wavelength (um)",
+    "n",
+    "k"
+  ],
+  "wavelength_um": [
+    0.2,
+    25.0
+  ],
+  "points": 251,
+  "source": {
+    "database": "refractiveindex.info",
+    "repository": "https://github.com/polyanskiy/refractiveindex.info-database",
+    "commit": "e6d15e364f70de1cad8a96a20f75689f2fba8b21",
+    "dataset": "database/data/main/SiO2/nk/Franta.yml",
+    "page": "https://refractiveindex.info/?shelf=main&book=SiO2&page=Franta",
+    "wavelength_um": [
+      0.024797,
+      125.141
+    ],
+    "points_in_range": 2099,
+    "comments": "Fused silica SiO2 plate; Thickness 0.405 mm; Heterogenous data processing combining ellipsometric and spectrophotometric measurements with tabulated refractive index data (SCHOTT Lithosil Q2 product sheet) and Palik's tabulated data in EUV (only the spectral distribution of the imaginary part of the susceptibility and not the absolute value was fitted); Room temperature.",
+    "conditions": null
+  },
+  "reference": "D. Franta, D. Nečas, I. Ohlídal. A. Giglia. Optical characterization of SiO2 thin films using universal dispersion model over wide spectral range. Proc. SPIE 9890, 989014 (2016) (Numerical data kindly provided by Daniel Franta)",
+  "short_reference": "Franta et al. 2016",
+  "doi": [
+    "10.1117/12.2227580"
+  ],
+  "license": "CC0-1.0",
+  "license_note": "The refractiveindex.info database is dedicated to the public domain under CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/). CC0 asks nothing, but the values are other people's measurements: cite the original paper and the database.",
+  "database_citation": "M. N. Polyanskiy, Refractiveindex.info database of optical constants, Sci. Data 11, 94 (2024). https://doi.org/10.1038/s41597-023-02898-2",
+  "resampling": {
+    "criterion": "normal-incidence reflectance from vacuum within tolerance, and |N - N_source| / max(1, |N_source|) within index_tolerance, n and k linear in wavelength",
+    "tolerance": 0.001,
+    "index_tolerance": 0.001,
+    "max_reflectance_error": 0.000649,
+    "max_index_error": 0.0009,
+    "checked_at": "every source point in range and every midpoint between two"
+  }
+}

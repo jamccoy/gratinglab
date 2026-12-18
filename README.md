@@ -203,7 +203,13 @@ uv tool install "gratinglab[gui]"               # gratinglab-gui as a standalone
 
 From a checkout, use `pip install -e ".[dev,gui,metrology,refractiveindex]"` instead.
 
-Neither the package nor its repository carries optical constant tables, so absolute
+Seven ultraviolet-to-infrared tables ship with the package, from the CC0
+refractiveindex.info database: `coating="cc0:Al"`, `cc0:Au`, `cc0:Ag`, `cc0:Pt`,
+`cc0:MgF2`, `cc0:SiO2` (films) and `cc0:fused-silica`, roughly 0.2 to 25 µm.
+[`docs/cc0-materials.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/cc0-materials.md)
+lists their sources and where those disagree with other measurements.
+
+Beyond those, the package carries no optical constant tables, so X-ray absolute
 efficiencies, and the `coating="Au"` examples above, require tables supplied by the
 user. A library is a directory of such tables, one
 material per file, each named after its material:
@@ -423,6 +429,7 @@ Help for the app is on its
 | [`docs/theory/mirror.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/theory/mirror.md) | The coating as a flat mirror: the recursion, what the penetration depth and bulk thickness mean, and what is and is not validated |
 | [`docs/theory/metrology.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/theory/metrology.md) | The assumptions of the AFM pipeline, what it measures and what it does not, including what tip erosion can recover |
 | [`docs/typical-materials.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/typical-materials.md) | The X-ray index model used without a table, what it is checked against, and its measured accuracy |
+| [`docs/cc0-materials.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/cc0-materials.md) | The bundled `cc0:` tables: datasets, ranges, resampling, and where the sources disagree |
 | [`docs/findings.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/findings.md) | Empirical results, each with the evidence for it |
 | [`docs/references.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/references.md) | The literature each part of the package is based on |
 | [`docs/mutation-testing.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/mutation-testing.md) | What is mutated, what is not, and how to interpret a surviving mutant |

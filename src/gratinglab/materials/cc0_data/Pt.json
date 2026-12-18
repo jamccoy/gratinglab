@@ -1,0 +1,50 @@
+{
+  "name": "cc0:Pt",
+  "material": "Pt",
+  "form": "film",
+  "sample": "80 nm e-beam evaporated platinum film on quartz, ellipsometry and DFT",
+  "table": "Pt.csv",
+  "columns": [
+    "wavelength (um)",
+    "n",
+    "k"
+  ],
+  "wavelength_um": [
+    0.2,
+    3.5
+  ],
+  "points": 39,
+  "source": {
+    "database": "refractiveindex.info",
+    "repository": "https://github.com/polyanskiy/refractiveindex.info-database",
+    "commit": "e6d15e364f70de1cad8a96a20f75689f2fba8b21",
+    "dataset": "database/data/main/Pt/nk/Tselin.yml",
+    "page": "https://refractiveindex.info/?shelf=main&book=Pt&page=Tselin",
+    "wavelength_um": [
+      0.19,
+      3.5
+    ],
+    "points_in_range": 1994,
+    "comments": "80 nm Pt film on quartz, deposited by EB-PVD, characterized by spectroscopic ellipsometry and DFT calculations.",
+    "conditions": {
+      "substrate": "SiO2",
+      "film_thickness": "80e-9"
+    }
+  },
+  "reference": "A. Tselin, M. Pogodaeva, S. Levchenko, A. Kalmykov, K. Garbuzov, A. Smirnov, V. Drachev. Exploring the dielectric function of platinum. Phys. Rev. B 110, 195130 (2024) (Numerical data kindly provided by Andrey Tselin)",
+  "short_reference": "Tselin et al. 2024",
+  "doi": [
+    "10.1103/PhysRevB.110.195130"
+  ],
+  "license": "CC0-1.0",
+  "license_note": "The refractiveindex.info database is dedicated to the public domain under CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/). CC0 asks nothing, but the values are other people's measurements: cite the original paper and the database.",
+  "database_citation": "M. N. Polyanskiy, Refractiveindex.info database of optical constants, Sci. Data 11, 94 (2024). https://doi.org/10.1038/s41597-023-02898-2",
+  "resampling": {
+    "criterion": "normal-incidence reflectance from vacuum within tolerance, and |N - N_source| / max(1, |N_source|) within index_tolerance, n and k linear in wavelength",
+    "tolerance": 0.001,
+    "index_tolerance": 0.001,
+    "max_reflectance_error": 0.000614,
+    "max_index_error": 0.000899,
+    "checked_at": "every source point in range and every midpoint between two"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "name": "cc0:Al",
+  "material": "Al",
+  "form": "film",
+  "sample": "Evaporated aluminium films, Kramers-Kronig analysis with the semiquantum model",
+  "table": "Al.csv",
+  "columns": [
+    "wavelength (um)",
+    "n",
+    "k"
+  ],
+  "wavelength_um": [
+    0.2,
+    25.0
+  ],
+  "points": 50,
+  "source": {
+    "database": "refractiveindex.info",
+    "repository": "https://github.com/polyanskiy/refractiveindex.info-database",
+    "commit": "e6d15e364f70de1cad8a96a20f75689f2fba8b21",
+    "dataset": "database/data/main/Al/nk/Rakic.yml",
+    "page": "https://refractiveindex.info/?shelf=main&book=Al&page=Rakic",
+    "wavelength_um": [
+      0.00012399,
+      200.0
+    ],
+    "points_in_range": 57,
+    "comments": "\\Optical and electron-energy-loss data for evaporated-aluminum films have been critically analyzed and used in an iterative, self-consistent algorithm that represents a combination of the Kramers-Kronig analysis and the semiquantum-model application.\"\"",
+    "conditions": null
+  },
+  "reference": "A. D. Rakić. Algorithm for the determination of intrinsic optical constants of metal films: application to aluminum. Appl. Opt. 34, 4755-4767 (1995)",
+  "short_reference": "Rakic 1995",
+  "doi": [
+    "10.1364/AO.34.004755"
+  ],
+  "license": "CC0-1.0",
+  "license_note": "The refractiveindex.info database is dedicated to the public domain under CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/). CC0 asks nothing, but the values are other people's measurements: cite the original paper and the database.",
+  "database_citation": "M. N. Polyanskiy, Refractiveindex.info database of optical constants, Sci. Data 11, 94 (2024). https://doi.org/10.1038/s41597-023-02898-2",
+  "resampling": {
+    "criterion": "normal-incidence reflectance from vacuum within tolerance, and |N - N_source| / max(1, |N_source|) within index_tolerance, n and k linear in wavelength",
+    "tolerance": 0.001,
+    "index_tolerance": 0.001,
+    "max_reflectance_error": 0.00027,
+    "max_index_error": 0.000868,
+    "checked_at": "every source point in range and every midpoint between two"
+  }
+}
