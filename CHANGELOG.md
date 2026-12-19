@@ -10,7 +10,10 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
-## Unreleased
+## 0.5.10 (2026-12-19)
+
+A patch release: the coatings window offers the bundled EPICS2025 factors
+by name. Nothing a calculation returns has changed.
 
 ### Added
 
