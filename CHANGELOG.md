@@ -10,6 +10,16 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
+## 0.5.7 (2026-12-18)
+
+A patch release for citation. Nothing a calculation returns has changed.
+
+### Changed
+
+- **`CITATION.cff` carries an abstract and the PyPI address**, with
+  commented-out places for each author's ORCID and affiliation and for the
+  Zenodo DOI once the first archived release has one.
+
 ## 0.5.6 (2026-12-12)
 
 A patch release: the macOS bundles get ids under magmacrunch.com. Nothing
