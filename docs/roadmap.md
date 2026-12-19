@@ -79,7 +79,7 @@ bench.
 | Convergence harness ([`convergence.py`](../src/gratinglab/convergence.py)) | done |
 | Progress + cancellation on the `Solver` protocol | done |
 | Mutation testing ([`mutation-testing.md`](mutation-testing.md)) | done, run on demand; `checks.py` and `geometry.py` at 100% |
-| Materials: readers, user libraries, Fresnel, roughness, absolute efficiency | done. Three formats are read: CXRO/Henke exports (X-ray), refractiveindex.info YAML (ultraviolet to infrared, all nine dispersion formulas, read over the whole 3,720-file database) and PCGrate `.ari`. A coating comes from the user's own library, `~/.gratinglab/materials` or `GRATINGLAB_MATERIALS`. No tables ship with the package until CXRO's redistribution terms are settled ([`SOURCES.md`](../src/gratinglab/materials/data/SOURCES.md)) |
+| Materials: readers, user libraries, Fresnel, roughness, absolute efficiency | done. Three formats are read: CXRO/Henke exports (X-ray), refractiveindex.info YAML (ultraviolet to infrared, all nine dispersion formulas, read over the whole 3,720-file database) and PCGrate `.ari`. A coating comes from the user's own library, `~/.gratinglab/materials` or `GRATINGLAB_MATERIALS`, or from what ships with the package: seven CC0 n, k tables from refractiveindex.info as `cc0:` (0.5.8, [`cc0-materials.md`](cc0-materials.md)) and X-ray scattering factors for 25 elements from LLNL's EPICS2025, CC BY 4.0, as `epics:` (0.5.9, [`epics-xray.md`](epics-xray.md)). CXRO tables still do not ship, since their redistribution terms are unsettled ([`SOURCES.md`](../src/gratinglab/materials/data/SOURCES.md)) |
 | Resolving power ([`resolution.py`](../src/gratinglab/resolution.py)) | done: `R = |m|·N` together with the finite-N line profile from ISSI eq. (8), each of which tests the other; measured `N` arrives from metrology via `to_problem`. Groove-error-degraded R is the named successor |
 | **Tip deconvolution** ([`core/tip.py`](../src/gratinglab/metrology/core/tip.py), [theory §4b](theory/metrology.md)) | done at M22: Villarrubia erosion with the certainty map, opt-in via `tip_correction='erosion'`, validated pointwise on a committed dilated fixture. Applied to the real TASTE scan, it narrowed the rounded-groove open question by excluding a nominal tip ([`findings.md`](findings.md)) |
 | **SEM micrographs** ([`metrology/io/sem.py`](../src/gratinglab/metrology/io/sem.py)) | done: Zeiss SmartSEM TIFFs read in-house, with the instrument's own pixel size, stage tilt and foreshortening. A second metrology input beside the AFM, and the only one that can see an undercut or measure the width of a crest. Validated on 379 of the group's micrographs and by a synthetic fixture the suite builds for itself |
@@ -90,8 +90,8 @@ bench.
 | **C-method** ([theory](theory/cmethod.md)) | first slice done (0.2.0): perfect conductor in any mount and one interface into a material, absorbing or lossless, conical and coupled. Validated against Goray & Schmidt Table 3 (Li's C-method), Fresnel, Maréchal–Stroke and the integral solver. Refuses vertical facets and undercuts; slow on sawtooth corners and unstable at high truncation on profiles deeper than about P/2, both reported in provenance. Refuses walls too steep for the truncation since 0.3 (#7). Not experimental since 0.3. No coatings or layer stacks. GUI tab since 0.2.1 |
 | **Integral method** ([theory](theory/integral.md)) | perfect-conductivity and finite-conductivity milestones done. Conical from the start, undercut-capable, with a GUI tab; validated against M&P Table 4.1 and, order by order, against an independent integral-method code on the private corpus (a comparison that also identified the TASTE profile). Not experimental since 0.3, after the TASTE measured comparison. M20 added `conductivity="tabulated"`, the coupled conical system of Goray & Schmidt (2010): absolute efficiencies with absorption recorded, a flat limit equal to Fresnel to 6e-5, their Table 3 reproduced per order, and both boundary conditions selectable in the GUI. A graded corner mesh (`corner_grading`) is done for both boundary conditions |
 
-The suite holds roughly 2,500 tests (2,539 passed and 52 skipped on
-2026-10-30); the skipped tests are those that need the
+The suite holds roughly 3,200 tests (3,190 passed and 61 skipped on
+2026-12-19); the skipped tests are those that need the
 private reference corpus or the AFM scans. The figure is deliberately rounded:
 this line once claimed 328 and was wrong by 400, so `pytest -q` is the authority
 and the figure here gives only the order of magnitude.
@@ -382,29 +382,32 @@ boundary in either direction.
 
 ### 6. First release + JOSS
 
-0.1.0 was the first release and 0.3.2 (2026-10-30) the latest. Every release
-is published to PyPI by Trusted Publishing from
+0.1.0 was the first release; [`CHANGELOG.md`](../CHANGELOG.md) names the
+latest. Every release is published to PyPI by Trusted Publishing from
 `.github/workflows/release.yml` on a `v*` tag. That workflow refuses a tag that
-does not match `pyproject.toml`, checks that the wheel and sdist carry no optical
-constant table, and installs the wheel into a clean environment to check that a
-missing coating is refused with a helpful message and that a user library
-resolves.
+does not match `pyproject.toml`, checks that the wheel and sdist carry no CXRO
+table and that the wheel does carry the bundled CC0 tables, and installs the
+wheel into a clean environment to check that a missing coating is refused with
+a helpful message, that `cc0:Au` resolves with no library, and that a user
+library resolves.
 
-Two items remain: a Zenodo DOI (Zenodo archives only releases made after it is
-switched on, so the archive starts from the next one) and the JOSS submission.
-The release workflow's header says Zenodo listens for the GitHub Release, but a
-search of Zenodo's public records on 2026-10-30 found no gratinglab entry, even
-after 0.3.2. So either the integration is not switched on for this repository,
-or its records are not public yet; the Zenodo GitHub settings page is where to
-check.
+**The Zenodo DOI is done.** 0.5.7 is the first release Zenodo archived, and
+`CITATION.cff` gives the concept DOI, `10.5281/zenodo.25402823`, which resolves
+to the latest archived version. On 2026-10-30 a search of Zenodo's public
+records had found no entry even after 0.3.2; Zenodo archives only releases
+made after its GitHub integration is switched on.
+
+One item remains: the JOSS submission.
 Shipping something citable and correct early is what recruits collaborators, and
 the reordering above strengthens the case: an open integral-method solver checked
 order by order against an established code gives a reviewer something to trust,
 and the scalar/integral comparison plots need no PCGrate licence to reproduce.
 
-Bundled optical constants are an open question and are not counted as a gap.
-refractiveindex.info is CC0 and could ship; CXRO's terms are unconfirmed, so for
-now nothing ships and every coating is the user's own table.
+Bundled optical constants were an open question and are now partly answered.
+Seven CC0 tables from refractiveindex.info ship since 0.5.8, and EPICS2025
+scattering factors, CC BY 4.0 with the credit in `epics_data/LICENSE.md`, since
+0.5.9. CXRO's terms are still unconfirmed, so its tables do not ship, and any
+other coating is the user's own table.
 
 ### Later
 
@@ -873,7 +876,7 @@ The intended milestones are as follows.
   `BoundaryProfile`, `AnalysisSettings`, the boundary JSON format and the solver
   plugin protocol. The preconditions are that the solvers have been validated
   against measurements, that these interfaces have stopped changing between
-  releases, and that the Zenodo DOI and the JOSS submission (§6) are complete.
+  releases, and that the JOSS submission (§6) is complete; the Zenodo DOI is done.
   JOSS does not require 1.0, but a reviewed paper is a natural point at which to
   fix the interface it describes.
 
