@@ -2,7 +2,9 @@
 
 Three fields build the name (the kind of material, its table name or formula,
 and an optional density), so ``factors:SiO2@2.2`` never has to be typed from
-memory. The plot and the panel follow as the fields change: the index against
+memory. The "Bundled table (CC0)" kind offers the tables that ship with the
+package (``cc0:Au``, ``cc0:fused-silica``...) and takes no density. The
+plot and the panel follow as the fields change: the index against
 wavelength with the dock's scan shaded, where the numbers came from, and
 whether they cover that scan. Two buttons put the material into the dock's
 Surface stack, as the grating material or as a new top layer.
@@ -83,7 +85,8 @@ class MaterialsTab(QWidget):
         self._density = QLineEdit()
         self._density.setToolTip(
             "g/cm^3. Optional: a library table is rescaled to it (CXRO exports\n"
-            "only), and a formula without one uses its default where there is one."
+            "only), and a formula without one uses its default where there is one.\n"
+            "A bundled CC0 table takes none."
         )
         self._density.textEdited.connect(self.update_preview)
         form.addRow("Density (g/cm³)", self._density)
@@ -221,6 +224,7 @@ class MaterialsTab(QWidget):
     # -- internals -------------------------------------------------------
 
     def _on_kind_change(self, *_args) -> None:
+        from ...materials import cc0
         from ...materials.typical import DENSITIES
 
         kind = self._kind.currentData()
@@ -228,12 +232,22 @@ class MaterialsTab(QWidget):
         typed = self._name.currentText()
         self._name.blockSignals(True)
         self._name.clear()
-        # A table's name is one of the library's; a formula is free, with
-        # the ones that have a default density offered as a start.
-        self._name.addItems(self._library if kind == "table" else tuple(DENSITIES))
+        # A table's name is one of the library's, or of the bundled CC0 set;
+        # a formula is free, with the ones that have a default density
+        # offered as a start.
+        if kind == "table":
+            names = self._library
+        elif kind == "cc0":
+            names = tuple(name.removeprefix(cc0.PREFIX) for name in cc0.available())
+        else:
+            names = tuple(DENSITIES)
+        self._name.addItems(names)
         self._name.setEditText(typed)
         self._name.blockSignals(False)
-        self._density.setPlaceholderText("as tabulated" if kind == "table" else "default")
+        # A bundled table cannot be rescaled: its source states no density.
+        self._density.setEnabled(kind != "cc0")
+        self._density.setPlaceholderText(
+            {"table": "as tabulated", "cc0": "fixed by the table"}.get(kind, "default"))
         self.update_preview()
 
     def _use_as_grating(self) -> None:

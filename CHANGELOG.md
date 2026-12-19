@@ -23,6 +23,10 @@ entries under "Unreleased" into a section named for the new version;
   run, so PyPI is asked at most once a day. `GRATINGLAB_NO_UPDATE_CHECK=1`
   turns it off, as does `CI`, and `gratinglab.updates.disable()` for one
   process. The windows keep Help > Check for Updates and never print it.
+- **The coatings window offers the bundled tables by name**: the Materials
+  tab's Kind has a "Bundled table (CC0)" entry listing the seven `cc0:`
+  tables, so `cc0:Au` no longer has to be known to be typed. Its density
+  field is off there, since a bundled table cannot be rescaled.
 
 - **Bundled X-ray scattering factors, as `coating="epics:<formula>[@<density>]"`**:
   f1 and f2 for 25 elements (H, B, C, N, O, F, Mg, Al, Si, Ti, Cr, Fe, Co,
@@ -38,6 +42,11 @@ entries under "Unreleased" into a section named for the new version;
 
 ### Changed
 
+- **The Mirror tab calls a layer that barely absorbs transparent** instead
+  of drawing its 1/e depth: a glass in the visible has k near or at zero,
+  so its depth ran to 1e140 nm and flattened every other line on the log
+  axis. Past a millimetre the line has a gap, the legend says transparent,
+  and the panel says where.
 - **`CITATION.cff` gives the Zenodo concept DOI**,
   `10.5281/zenodo.25402823`, which resolves to the latest archived
   version. 0.5.7 is the first release Zenodo archived.

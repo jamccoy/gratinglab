@@ -10,7 +10,10 @@ returns a :class:`MirrorResult`; :func:`verdict` is the one-line answer,
 scan marks the graze angles named in the tab's own Mark angles field, so the
 angles a grating will actually be used at can be read off the curve. The
 efficiency window fills that field from its mount when it sends a coating
-over (:func:`mount_markers`, :func:`marks_text`).
+over (:func:`mount_markers`, :func:`marks_text`). A material whose 1/e depth
+runs past a millimetre, a glass in the visible, is called transparent there
+(:func:`transparent`): a gap in its line and a sentence in the panel, rather
+than a depth of 1e140 nm on a log axis.
 
 Called by :mod:`gratinglab.gui.qt.mirror_tab`; tested in
 ``tests/test_mirror_view.py``.
@@ -33,10 +36,19 @@ from .theme import order_colors, set_titles, style_axes
 __all__ = [
     "MirrorSettings", "MirrorResult", "compute", "draw", "lines", "verdict",
     "is_bulk_throughout", "mount_markers", "marks_text", "parse_marks",
+    "TRANSPARENT_NM", "transparent",
 ]
 
 #: Most points one scan evaluates; each one sweeps a thickness for the bulk test.
 MAX_POINTS = 1000
+
+#: A 1/e depth beyond this, a millimetre, is called transparent and is not
+#: drawn. A glass in the visible has k near zero, or exactly zero in some
+#: tables, so its depth runs to 1e140 nm or to infinity, and on a log axis
+#: that flattens every absorbing layer against the floor. A millimetre is
+#: thicker than any coating and about as thick as a substrate plate, so
+#: nothing worth reading lies beyond it.
+TRANSPARENT_NM = 1e6
 
 
 @dataclass(frozen=True, slots=True)
@@ -169,6 +181,23 @@ def compute(form: FormState, settings: MirrorSettings) -> MirrorResult:
                         settings.polarization, markers)
 
 
+def transparent(depth: NDArray[np.float64]) -> NDArray[np.bool_]:
+    """Where a 1/e depth is too deep to mean anything: beyond
+    :data:`TRANSPARENT_NM`, or infinite where the table's k is zero."""
+    return ~np.isfinite(depth) | (depth > TRANSPARENT_NM)
+
+
+def _transparent_lines(result: MirrorResult) -> list[Line]:
+    """One panel line per material that is transparent somewhere in the scan."""
+    out = []
+    for name, depth in result.depths.items():
+        clear = transparent(depth)
+        if clear.any():
+            where = "across the scan" if clear.all() else f"at {clear.sum()} of {clear.size} points"
+            out.append(Line(f"{name} is transparent {where}: its 1/e depth is over 1 mm.\n", "dim"))
+    return out
+
+
 def _x_label(result: MirrorResult) -> str:
     return "graze angle (deg)" if result.scan == "angle" else "wavelength (nm)"
 
@@ -189,7 +218,15 @@ def draw(r_axes, depth_axes, result: MirrorResult, theme, log_r: bool = True) ->
 
     colors = order_colors(range(len(result.depths)), theme)
     for i, (name, depth) in enumerate(result.depths.items()):
-        depth_axes.plot(result.x, depth, color=colors[i], label=f"1/e depth in {name}")
+        # A transparent stretch is a gap in the line, named in the legend,
+        # so the absorbing layers keep the axis.
+        clear = transparent(depth)
+        label = f"1/e depth in {name}"
+        if clear.all():
+            label = f"{name}: transparent"
+        elif clear.any():
+            label += " (gaps: transparent)"
+        depth_axes.plot(result.x, np.where(clear, np.nan, depth), color=colors[i], label=label)
     if result.bulk is not None:
         top = result.mirror.layers[-1]
         depth_axes.plot(result.x, result.bulk, color=theme.ink, linestyle="--",
@@ -248,6 +285,7 @@ def lines(result: MirrorResult) -> tuple[Line, ...]:
     out.append(Line("\n"))
     if result.bulk is None:
         out.append(Line("No layers: the substrate is the whole mirror, so there is no thickness to test.\n", "dim"))
+        out.extend(_transparent_lines(result))
         return tuple(out)
     top = m.layers[-1]
     enough = result.bulk <= top.thickness
@@ -266,8 +304,12 @@ def lines(result: MirrorResult) -> tuple[Line, ...]:
         out.append(Line(f" That is {where}. Elsewhere the layers beneath change R by more than "
                         f"{result.tolerance:g}, so model the stack there.\n"))
     depth = result.depths[top.material]
-    out.append(Line(f"1/e depth in {top.material}: {np.nanmin(depth):.3g} to {np.nanmax(depth):.3g} nm "
-                    "over the scan.\n", "dim"))
+    seen = depth[~transparent(depth)]
+    if seen.size:
+        where = "where it absorbs" if seen.size < depth.size else "over the scan"
+        out.append(Line(f"1/e depth in {top.material}: {seen.min():.3g} to {seen.max():.3g} nm "
+                        f"{where}.\n", "dim"))
+    out.extend(_transparent_lines(result))
     for label, graze in result.markers:
         out.append(Line(f"Marked: {label} at {graze:.3g} deg graze.\n", "dim"))
     return tuple(out)

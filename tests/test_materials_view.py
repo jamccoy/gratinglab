@@ -24,6 +24,10 @@ class TestTheName:
             ("factors", "Au", "", "factors:Au"),
             ("typical", " C ", " 2.0 ", "typical:C@2.0"),
             ("typical", "", "2.0", ""),
+            ("cc0", "Au", "", "cc0:Au"),
+            ("cc0", "cc0:fused-silica", "", "cc0:fused-silica"),
+            # A bundled table cannot be rescaled, so a density is dropped.
+            ("cc0", "Au", "17.5", "cc0:Au"),
         ],
     )
     def test_built_from_the_fields(self, kind, name, density, expect):
@@ -120,6 +124,21 @@ class TestTheTab:
         tab._list.itemClicked.emit(tab._list.item(names.index("Au")))
         assert tab.coating_name() == "Au" and "CXRO/Henke export" in tab._panel.toPlainText()
         assert "Scattering factors: none installed" in tab._elements.text()
+
+    def test_the_bundled_cc0_tables_are_a_kind_of_their_own(self, win):
+        tab = win.materials_tab
+        tab.set_fields("cc0", "Au")
+        offered = [tab._name.itemText(i) for i in range(tab._name.count())]
+        assert offered == [name.removeprefix("cc0:") for name in materials.cc0.available()]
+        assert tab.coating_name() == "cc0:Au" and not tab._density.isEnabled()
+        win.stack.write_form(dataclasses.replace(
+            win.stack.read_form(), wavelength_start="400", wavelength_stop="1000"))
+        said = tab._panel.toPlainText()
+        assert "refractiveindex.info" in said and "Covers the dock's scan" in said
+        tab._use.click()
+        assert win.stack.read_form().coating == "cc0:Au"
+        tab.set_fields("table", "Au")
+        assert tab._density.isEnabled()
 
     def test_it_follows_the_docks_scan(self, win):
         tab = win.materials_tab

@@ -1,10 +1,13 @@
 """The Mirror tab's logic, without a window: what it computes and says."""
 
+import dataclasses
+
 import numpy as np
 import pytest
 from matplotlib.figure import Figure
 
 from gratinglab.gui.mirror_view import (
+    TRANSPARENT_NM,
     MirrorSettings,
     compute,
     draw,
@@ -12,6 +15,7 @@ from gratinglab.gui.mirror_view import (
     lines,
     marks_text,
     mount_markers,
+    transparent,
     verdict,
 )
 from gratinglab.gui.state import FormErrors, FormState
@@ -137,3 +141,53 @@ def test_it_draws():
     labels = [line.get_label() for line in depth_axes.get_lines()]
     assert "1/e depth in typical:Au" in labels and "typical:Au needed to read as bulk" in labels
     assert r_axes.get_yscale() == "log"
+
+
+class TestTransparentLayers:
+    """A glass in the visible barely absorbs, so its 1/e depth is not drawn."""
+
+    AL_ON_SILICA = FormState(coating="cc0:fused-silica", layers="cc0:Al 100",
+                             wavelength_start="300", wavelength_stop="2000", wavelength_count="60")
+    AT_NORMAL = MirrorSettings(scan="wavelength", graze="90")
+
+    def test_the_glass_is_called_transparent_and_the_metal_is_not(self):
+        result = compute(self.AL_ON_SILICA, self.AT_NORMAL)
+        assert transparent(result.depths["cc0:fused-silica"]).any()
+        assert not transparent(result.depths["cc0:Al"]).any()
+        said = text(result)
+        assert "cc0:fused-silica is transparent across the scan: its 1/e depth is over 1 mm" in said
+        assert "cc0:Al is transparent" not in said
+        assert "1/e depth in cc0:Al:" in said and "over the scan" in said
+
+    def test_its_line_has_gaps_and_the_axis_stays_on_the_metal(self):
+        figure = Figure()
+        r_axes, depth_axes = figure.subplots(2, 1)
+        draw(r_axes, depth_axes, compute(self.AL_ON_SILICA, self.AT_NORMAL), LIGHT)
+        glass = next(line for line in depth_axes.get_lines() if "fused-silica" in line.get_label())
+        # Its k stays near 1e-8 or below over the whole table, so all of it.
+        assert glass.get_label() == "cc0:fused-silica: transparent"
+        assert np.isnan(glass.get_ydata()).all()
+        assert depth_axes.get_ylim()[1] < TRANSPARENT_NM
+
+    def test_a_material_transparent_in_part_is_drawn_with_gaps(self):
+        result = compute(self.AL_ON_SILICA, self.AT_NORMAL)
+        al = result.depths["cc0:Al"].copy()
+        al[:10] = np.inf  # as a table with k = 0 there would give
+        result = dataclasses.replace(result, depths={**result.depths, "cc0:Al": al})
+        figure = Figure()
+        r_axes, depth_axes = figure.subplots(2, 1)
+        draw(r_axes, depth_axes, result, LIGHT)
+        labels = [line.get_label() for line in depth_axes.get_lines()]
+        assert "1/e depth in cc0:Al (gaps: transparent)" in labels
+        said = text(result)
+        assert "cc0:Al is transparent at 10 of 60 points" in said
+        assert "1/e depth in cc0:Al:" in said and "where it absorbs" in said
+
+    def test_a_bare_glass_says_so_too(self):
+        bare = FormState(coating="cc0:fused-silica", wavelength_start="400", wavelength_stop="1000")
+        assert "cc0:fused-silica is transparent across the scan" in text(compute(bare, self.AT_NORMAL))
+
+    def test_an_xray_stack_has_nothing_transparent(self):
+        result = compute(AU_ON_SI, MirrorSettings(graze_count="20"))
+        assert not any(transparent(depth).any() for depth in result.depths.values())
+        assert "transparent" not in text(result)
