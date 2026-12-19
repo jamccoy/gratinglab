@@ -15,7 +15,7 @@ authors:
     given-names: Aditi
     # orcid: "https://orcid.org/0000-0000-0000-0000"
     # affiliation: "FILL IN"
-version: 0.5.8
+version: 0.5.9
 license: BSD-3-Clause
 repository-code: "https://github.com/jamccoy/gratinglab"
 url: "https://pypi.org/project/gratinglab/"

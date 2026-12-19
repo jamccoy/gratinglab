@@ -10,7 +10,12 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
-## Unreleased
+## 0.5.9 (2026-12-19)
+
+A patch release: X-ray scattering factors for 25 elements ship with the
+package under the `epics:` prefix, and scripts and notebooks are told once
+about each new release. Nothing a calculation returns for an existing input
+has changed.
 
 ### Added
 
