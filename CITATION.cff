@@ -2,14 +2,25 @@ cff-version: 1.2.0
 message: If you use gratinglab, please cite it as below.
 type: software
 title: "gratinglab: an open platform for diffraction grating groove metrology and efficiency analysis"
+abstract: >-
+  Open platform for diffraction grating groove metrology and efficiency
+  analysis: rigorous efficiency solvers (integral method and RCWA), in-plane
+  and off-plane (conical) geometry, and reading AFM scans into groove profiles.
 authors:
   - family-names: McCoy
     given-names: Jake
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+    # affiliation: "FILL IN"
   - family-names: Gangadharan
     given-names: Aditi
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+    # affiliation: "FILL IN"
 version: 0.5.6
 license: BSD-3-Clause
 repository-code: "https://github.com/jamccoy/gratinglab"
+url: "https://pypi.org/project/gratinglab/"
+# Put the Zenodo concept DOI here once the first release is archived.
+# doi: 10.5281/zenodo.NNNNNNN
 keywords:
   - diffraction grating
   - diffraction efficiency
