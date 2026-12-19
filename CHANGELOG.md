@@ -10,6 +10,14 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
+## Unreleased
+
+### Changed
+
+- **`CITATION.cff` gives the Zenodo concept DOI**,
+  `10.5281/zenodo.25402823`, which resolves to the latest archived
+  version. 0.5.7 is the first release Zenodo archived.
+
 ## 0.5.8 (2026-12-18)
 
 A patch release: seven optical-constant tables ship with the package under

@@ -19,8 +19,8 @@ version: 0.5.8
 license: BSD-3-Clause
 repository-code: "https://github.com/jamccoy/gratinglab"
 url: "https://pypi.org/project/gratinglab/"
-# Put the Zenodo concept DOI here once the first release is archived.
-# doi: 10.5281/zenodo.NNNNNNN
+# The Zenodo concept DOI, which always resolves to the latest version.
+doi: 10.5281/zenodo.25402823
 keywords:
   - diffraction grating
   - diffraction efficiency
