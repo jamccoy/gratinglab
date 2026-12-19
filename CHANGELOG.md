@@ -10,7 +10,13 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
-## Unreleased
+## 0.5.9 (2026-12-19)
+
+A patch release: X-ray scattering factors from EPICS2025 ship with the
+package as `epics:`, scripts hear about new releases, the coatings window
+offers the bundled CC0 tables by name, and the Mirror tab calls a
+transparent layer transparent. Nothing a calculation returns for an
+existing input has changed.
 
 ### Added
 
