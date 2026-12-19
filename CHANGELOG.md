@@ -12,6 +12,17 @@ entries under "Unreleased" into a section named for the new version;
 
 ## Unreleased
 
+### Added
+
+- **Scripts and notebooks hear about new releases**: the first solve in a
+  process prints one line on stderr when an earlier run found a newer
+  release on PyPI, at most once a day, with the upgrade command. Nothing
+  waits on the network: the answer is read from
+  `~/.gratinglab/update-check.json`, and a day-old answer is refreshed from
+  a background thread for the next run. `GRATINGLAB_NO_UPDATE_CHECK=1`
+  turns it off, as does `CI`, and `gratinglab.updates.disable()` for one
+  process. The windows keep Help > Check for Updates and never print it.
+
 ### Changed
 
 - **`CITATION.cff` gives the Zenodo concept DOI**,

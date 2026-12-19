@@ -257,6 +257,24 @@ macOS application and publish the wiki. The core of endstation has no dependenci
 its own, so it adds nothing to a solver-only install; its Qt components are installed
 only with the `gui` extra.
 
+### Hearing about new releases
+
+A script or notebook that solves something may print one line on stderr when
+a newer release is on PyPI, at most once a day:
+
+```
+gratinglab 0.6.0 is available (you have 0.5.6): pip install --upgrade gratinglab
+(set GRATINGLAB_NO_UPDATE_CHECK=1 to stop these notices)
+```
+
+It never makes a calculation wait. The first solve in a process reads what an
+earlier run learned from `~/.gratinglab/update-check.json`, and when that is a
+day old it asks PyPI in the background for next time, so the first run prints
+nothing. Importing the package does neither. Setting
+`GRATINGLAB_NO_UPDATE_CHECK=1` turns off both the line and the request; it is
+also off when `CI` is set. The windows never print it and never ask on their
+own: they have Help > Check for Updates.
+
 ### Where the measurement data lives
 
 AFM scans are not included in the repository, because they are research data. The

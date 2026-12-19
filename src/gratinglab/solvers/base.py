@@ -221,7 +221,14 @@ def _load_entry_points() -> None:
 
 
 def get_solver(name: str) -> Solver:
-    """Look up a registered solver by name."""
+    """Look up a registered solver by name.
+
+    The first call in a process may print a line about a newer release
+    (:func:`gratinglab.updates.notify`); it never waits on the network.
+    """
+    from ..updates import notify
+
+    notify()
     if name not in _REGISTRY:
         _load_entry_points()
     if name not in _REGISTRY:

@@ -51,6 +51,11 @@ def require_qt() -> None:
 
 def main(argv=None):
     """Launch the window. Entry point for the ``gratinglab-metrology-gui`` console script."""
+    # The windows have Help > Check for Updates, so no stderr notice
+    # and no background request (gratinglab.updates).
+    from ...updates import disable
+
+    disable()
     require_qt()
     from .qt.app import main as _main
     return _main(argv)

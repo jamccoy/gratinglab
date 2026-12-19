@@ -146,6 +146,11 @@ def _require_qt():
 
 def main(argv=None) -> int:
     """Console-script entry point for ``gratinglab-app``."""
+    # The windows have Help > Check for Updates, so no stderr notice
+    # and no background request (gratinglab.updates).
+    from ..updates import disable
+
+    disable()
     QApplication = _require_qt()
     from .qt.launcher import show_chooser
 

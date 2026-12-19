@@ -7,19 +7,20 @@ the user, as a command for the Python that is running this window, so the
 same answer works for a venv, the desktop install and a macOS bundle.
 
 No Qt here, so every case can be tested without a display or a network:
-:func:`check` takes the fetch as an argument.
+:func:`check` takes the fetch as an argument. :data:`PYPI_JSON`,
+:func:`parse_version` and :func:`fetch_latest` live in
+:mod:`gratinglab.updates`, which the once-a-day notice for scripts also
+uses, and are re-exported here so this module's names are unchanged.
 """
 
 from __future__ import annotations
 
 import importlib.util
-import json
-import re
 import sys
-import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from ..updates import PYPI_JSON, fetch_latest, parse_version
 from .docs import REPOSITORY
 
 __all__ = [
@@ -32,16 +33,8 @@ __all__ = [
     "upgrade_command",
 ]
 
-#: Where PyPI publishes the project's metadata; ``info.version`` is the
-#: newest release that is not a pre-release.
-PYPI_JSON = "https://pypi.org/pypi/gratinglab/json"
-
 #: What changed between versions, linked from the dialog.
 CHANGELOG = f"{REPOSITORY}/blob/master/CHANGELOG.md"
-
-#: Seconds to wait for PyPI. The check runs while the user waits on it, so a
-#: dead network should say so quickly rather than hang the window.
-TIMEOUT_S = 5.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,35 +52,6 @@ class UpdateCheck:
     newer: bool
     command: str
     error: str | None = None
-
-
-def parse_version(text: str) -> tuple[int, ...] | None:
-    """The numeric release of a version string, ``"0.5.4"`` to ``(0, 5, 4)``.
-
-    Only a plain dotted release is read. Anything else (a pre-release, a
-    local version) returns None, which :func:`check` treats as "cannot
-    compare" rather than guessing an order.
-    """
-    match = re.fullmatch(r"\s*v?(\d+(?:\.\d+)*)\s*", text)
-    if match is None:
-        return None
-    parts = [int(p) for p in match.group(1).split(".")]
-    # 0.6 and 0.6.0 are the same release.
-    while len(parts) > 1 and parts[-1] == 0:
-        parts.pop()
-    return tuple(parts)
-
-
-def fetch_latest(timeout: float = TIMEOUT_S) -> str:
-    """The newest version PyPI lists. Raises on any network or format fault."""
-    from .. import __version__
-
-    request = urllib.request.Request(
-        PYPI_JSON, headers={"User-Agent": f"gratinglab/{__version__}"}
-    )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        data = json.load(response)
-    return str(data["info"]["version"])
 
 
 def _installed_extras() -> list[str]:

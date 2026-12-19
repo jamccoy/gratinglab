@@ -133,6 +133,22 @@ mirror.bulk_thickness(2.0, 1.0)          # gold needed before the silicon stops 
 
 [`theory/mirror.md`](theory/mirror.md) says what each of these means.
 
+## New releases
+
+The first `solve` or `sweep` in a process may print a line on stderr naming a
+newer release on PyPI, at most once a day. It comes from what an earlier run
+found, so nothing waits on the network, and any failure (offline, a read-only
+home) is silent. To turn it off:
+
+```python
+import gratinglab.updates
+gratinglab.updates.disable()        # this process only
+```
+
+or set `GRATINGLAB_NO_UPDATE_CHECK=1`, which also stops the background request
+to PyPI. It is off under CI. `gratinglab/updates.py` says what it stores in
+`~/.gratinglab/update-check.json`.
+
 ## What may change
 
 The project is before 1.0 and the interface is not declared stable. A minor

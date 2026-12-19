@@ -35,6 +35,11 @@ from corpus import DATA, DEFAULT_REF_DIR, reference_dir  # noqa: F401
 # sets the variable itself with monkeypatch, which restores this afterwards.
 os.environ["GRATINGLAB_MATERIALS"] = tempfile.mkdtemp(prefix="gratinglab-no-library-")
 
+# No test may print the new-release notice or ask PyPI from a background
+# thread (gratinglab/updates.py). tests/test_updates.py passes its own
+# environment, clock and file instead.
+os.environ["GRATINGLAB_NO_UPDATE_CHECK"] = "1"
+
 # The repository carries no real optical constants, so the bundled library the
 # suite searches is `data/materials/`, whose `Au.txt` is an invented gold-sized
 # X-ray table (see `make_au.py` there). `coating="Au"` means that table in every

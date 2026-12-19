@@ -59,6 +59,11 @@ def _bring_to_front(window) -> None:
 
 def main() -> int:
     """Console-script entry point."""
+    # The windows have Help > Check for Updates, so no stderr notice
+    # and no background request (gratinglab.updates).
+    from ..updates import disable
+
+    disable()
     QApplication = _require_qt()
     from .qt.main_window import MainWindow
 
@@ -78,6 +83,11 @@ def geometry_main() -> int:
     The geometry window alone. Its "Send to efficiency window" opens the
     efficiency window in the same process when it is used.
     """
+    # The windows have Help > Check for Updates, so no stderr notice
+    # and no background request (gratinglab.updates).
+    from ..updates import disable
+
+    disable()
     QApplication = _require_qt()
     from .qt.geometry_window import GeometryWindow
     from .qt.launcher import open_window
@@ -101,6 +111,11 @@ def coatings_main() -> int:
     The coatings window alone. Its "Send to efficiency window" opens the
     efficiency window in the same process when it is used.
     """
+    # The windows have Help > Check for Updates, so no stderr notice
+    # and no background request (gratinglab.updates).
+    from ..updates import disable
+
+    disable()
     QApplication = _require_qt()
     from .launcher import mode
     from .qt.launcher import open_window
