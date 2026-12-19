@@ -9,7 +9,7 @@ same answer works for a venv, the desktop install and a macOS bundle.
 No Qt here, so every case can be tested without a display or a network:
 :func:`check` takes the fetch as an argument. :data:`PYPI_JSON`,
 :func:`parse_version` and :func:`fetch_latest` live in
-:mod:`gratinglab.updates`, which the once-a-day notice for scripts also
+:mod:`gratinglab.updates`, which the once-per-release notice for scripts also
 uses, and are re-exported here so this module's names are unchanged.
 """
 

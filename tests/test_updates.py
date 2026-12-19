@@ -1,4 +1,4 @@
-"""The once-a-day new-release notice, with no network, clock or home of its own.
+"""The once-per-release new-version notice, with no network, clock or home of its own.
 
 Every case drives :func:`gratinglab.updates._run` with its own file, clock,
 stream, fetch and spawn, or :func:`notify` with the environment and file
@@ -57,13 +57,23 @@ class TestTheNextRun:
             "pip install --upgrade gratinglab\n"
             "(set GRATINGLAB_NO_UPDATE_CHECK=1 to stop these notices)\n"
         )
-        assert state(path)["notified"] == NOW + 60
+        assert state(path)["announced"] == "0.6.0"
 
-    def test_once_a_day(self, path):
+    def test_once_per_release(self, path):
+        """Told once about 0.6.0, then quiet for days, until 0.6.1 is out."""
         run(path)
-        run(path, now=NOW + 60)
-        assert run(path, now=NOW + 60 + DAY - 1) == ""
-        assert run(path, now=NOW + 60 + DAY) != ""
+        assert run(path, now=NOW + 60) != ""
+        assert run(path, now=NOW + 120) == ""
+        assert run(path, now=NOW + 3 * DAY) == ""
+        assert run(path, now=NOW + 4 * DAY, fetch=lambda: "0.6.1") == ""
+        assert "gratinglab 0.6.1 is available" in run(path, now=NOW + 4 * DAY + 60)
+        assert run(path, now=NOW + 5 * DAY + 60, fetch=lambda: "0.6.1") == ""
+
+    def test_an_older_announcement_does_not_silence_a_newer_release(self, path):
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps({"checked": NOW, "latest": "0.6.1",
+                                    "announced": "0.6.0"}), encoding="utf-8")
+        assert "0.6.1" in run(path, now=NOW + 60)
 
     def test_asks_again_only_after_a_day(self, path):
         run(path)
@@ -124,7 +134,7 @@ class TestFailuresAreSilent:
     def test_no_stderr_under_pythonw(self, path):
         run(path)
         updates._run(path, "0.5.6", NOW + 60, None, lambda: "0.6.0", lambda w: w())
-        assert "notified" not in state(path)
+        assert "announced" not in state(path)
 
     def test_a_stream_that_refuses_is_not_marked_as_told(self, path):
         class Closed(io.StringIO):
@@ -132,7 +142,7 @@ class TestFailuresAreSilent:
                 raise ValueError("I/O operation on closed file")
         run(path)
         run(path, now=NOW + 60, stream=Closed())
-        assert "notified" not in state(path)
+        assert "announced" not in state(path)
 
 
 class TestTheSwitches:

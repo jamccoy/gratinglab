@@ -260,7 +260,7 @@ only with the `gui` extra.
 ### Hearing about new releases
 
 A script or notebook that solves something may print one line on stderr when
-a newer release is on PyPI, at most once a day:
+a newer release is on PyPI, once for each release:
 
 ```
 gratinglab 0.6.0 is available (you have 0.5.6): pip install --upgrade gratinglab
@@ -270,7 +270,8 @@ gratinglab 0.6.0 is available (you have 0.5.6): pip install --upgrade gratinglab
 It never makes a calculation wait. The first solve in a process reads what an
 earlier run learned from `~/.gratinglab/update-check.json`, and when that is a
 day old it asks PyPI in the background for next time, so the first run prints
-nothing. Importing the package does neither. Setting
+nothing. Once a release has been announced, later runs stay quiet until the
+next one. Importing the package does neither. Setting
 `GRATINGLAB_NO_UPDATE_CHECK=1` turns off both the line and the request; it is
 also off when `CI` is set. The windows never print it and never ask on their
 own: they have Help > Check for Updates.

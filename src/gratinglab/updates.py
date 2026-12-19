@@ -1,4 +1,4 @@
-"""A once-a-day "new version available" line for scripts and notebooks.
+"""A "new version available" line for scripts and notebooks, once per release.
 
 :func:`notify` runs on the first :func:`gratinglab.solvers.get_solver` call in
 a process, which ``solve`` and ``sweep`` both go through; importing the
@@ -8,13 +8,18 @@ materials library), and when that answer is a day old or missing it asks
 PyPI from a daemon thread and writes the reply for the next run. So the first
 run never prints, and a run that ends before PyPI answers loses nothing.
 
+The line is printed once for each release: the first run that knows of a
+newer one says so, and every run after that is quiet until PyPI lists
+another. Someone who has seen it once and chosen not to upgrade is not told
+again about the same release.
+
 State, all in that one JSON file:
 
 ``checked``   when a request was last CLAIMED, written before it is made, so
               an offline machine, or a hundred cluster jobs starting at once,
               ask once a day rather than once each
 ``latest``    the newest release PyPI reported, or absent
-``notified``  when the line was last printed
+``announced`` the release the line was last printed for
 
 Off when ``GRATINGLAB_NO_UPDATE_CHECK`` is set to anything but an empty
 string, 0, false, no or off; when ``CI`` is set; and for the rest of the
@@ -61,7 +66,7 @@ TIMEOUT_S = 5.0
 #: and a daemon thread still holding a socket at exit helps nobody.
 NOTICE_TIMEOUT_S = 3.0
 
-#: How often the request is made and the line printed, at most.
+#: How often PyPI is asked, at most.
 INTERVAL_S = 24 * 60 * 60
 
 #: Set to anything truthy to turn off both the line and the request.
@@ -123,15 +128,15 @@ def state_path() -> Path:
     return Path.home() / ".gratinglab" / "update-check.json"
 
 
-def notice(state: Mapping, installed: str, now: float) -> str | None:
-    """The text to print, or None: only for a newer release, once a day."""
+def notice(state: Mapping, installed: str) -> str | None:
+    """The text to print, or None: only for a newer release not yet announced."""
     latest = state.get("latest")
     if not isinstance(latest, str):
         return None
     mine, theirs = parse_version(installed), parse_version(latest)
     if mine is None or theirs is None or theirs <= mine:
         return None
-    if now - _number(state.get("notified")) < INTERVAL_S:
+    if latest == state.get("announced"):
         return None
     return (
         f"gratinglab {latest} is available (you have {installed}): "
@@ -168,7 +173,7 @@ def _run(
     """One pass, with every outside thing passed in so tests need none."""
     state = _read(path)
     changed = False
-    message = notice(state, installed, now)
+    message = notice(state, installed)
     if message is not None and stream is not None:
         try:
             stream.write(message)
@@ -176,7 +181,7 @@ def _run(
         except Exception:  # noqa: BLE001 -- a closed or missing stderr
             pass
         else:
-            state["notified"] = now
+            state["announced"] = state["latest"]
             changed = True
     due = now - _number(state.get("checked")) >= INTERVAL_S
     if due:
