@@ -10,6 +10,16 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
+## Unreleased
+
+### Added
+
+- **The coatings window offers the bundled EPICS2025 factors by name**: the
+  Materials tab's Kind has a "Bundled X-ray factors (EPICS2025)" entry that
+  builds an `epics:` formula. Its list starts with the six formulas that
+  have a default density and goes on through the other bundled elements,
+  which need a density typed; the panel says so when one is missing.
+
 ## 0.5.9 (2026-12-19)
 
 A patch release: X-ray scattering factors from EPICS2025 ship with the

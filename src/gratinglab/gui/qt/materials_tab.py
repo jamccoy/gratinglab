@@ -3,10 +3,12 @@
 Three fields build the name (the kind of material, its table name or formula,
 and an optional density), so ``factors:SiO2@2.2`` never has to be typed from
 memory. The "Bundled table (CC0)" kind offers the tables that ship with the
-package (``cc0:Au``, ``cc0:fused-silica``...) and takes no density. The
-plot and the panel follow as the fields change: the index against
-wavelength with the dock's scan shaded, where the numbers came from, and
-whether they cover that scan. Two buttons put the material into the dock's
+package (``cc0:Au``, ``cc0:fused-silica``...) and takes no density; the
+"Bundled X-ray factors (EPICS2025)" kind builds an ``epics:`` formula with
+an optional density, as the scattering-factors kind does. The plot and the
+panel follow as the fields change: the index against wavelength with the
+dock's scan shaded, where the numbers came from, and whether they cover that
+scan. Two buttons put the material into the dock's
 Surface stack, as the grating material or as a new top layer.
 
 The library is here too: a list of its tables, where a click previews one,
@@ -224,7 +226,7 @@ class MaterialsTab(QWidget):
     # -- internals -------------------------------------------------------
 
     def _on_kind_change(self, *_args) -> None:
-        from ...materials import cc0
+        from ...materials import cc0, epics
         from ...materials.typical import DENSITIES
 
         kind = self._kind.currentData()
@@ -234,11 +236,14 @@ class MaterialsTab(QWidget):
         self._name.clear()
         # A table's name is one of the library's, or of the bundled CC0 set;
         # a formula is free, with the ones that have a default density
-        # offered as a start.
+        # offered as a start. EPICS adds its other bundled elements after
+        # those, each of which needs a density typed.
         if kind == "table":
             names = self._library
         elif kind == "cc0":
             names = tuple(name.removeprefix(cc0.PREFIX) for name in cc0.available())
+        elif kind == "epics":
+            names = (*DENSITIES, *(s for s in epics.available() if s not in DENSITIES))
         else:
             names = tuple(DENSITIES)
         self._name.addItems(names)

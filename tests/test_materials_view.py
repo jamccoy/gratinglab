@@ -28,6 +28,8 @@ class TestTheName:
             ("cc0", "cc0:fused-silica", "", "cc0:fused-silica"),
             # A bundled table cannot be rescaled, so a density is dropped.
             ("cc0", "Au", "17.5", "cc0:Au"),
+            ("epics", "Au", "", "epics:Au"),
+            ("epics", "SiO2", "2.2", "epics:SiO2@2.2"),
         ],
     )
     def test_built_from_the_fields(self, kind, name, density, expect):
@@ -139,6 +141,23 @@ class TestTheTab:
         assert win.stack.read_form().coating == "cc0:Au"
         tab.set_fields("table", "Au")
         assert tab._density.isEnabled()
+
+    def test_the_bundled_epics_factors_are_a_kind_of_their_own(self, win):
+        from gratinglab.materials.typical import DENSITIES
+
+        tab = win.materials_tab
+        tab.set_fields("epics", "Au")
+        offered = [tab._name.itemText(i) for i in range(tab._name.count())]
+        # The formulas with a default density first, then every other bundled element.
+        assert offered[:len(DENSITIES)] == list(DENSITIES)
+        assert sorted(offered) == sorted({*DENSITIES, *materials.epics.available()})
+        assert tab.coating_name() == "epics:Au" and tab._density.isEnabled()
+        assert "EPICS" in tab._panel.toPlainText() and tab._use.isEnabled()
+        tab.set_fields("epics", "Ag")  # no default density: says how to give one
+        assert not tab._use.isEnabled() and "epics:Ag@<g/cm^3>" in tab._panel.toPlainText()
+        tab.set_fields("epics", "Ag", "10.5")
+        tab._layer.click()
+        assert win.stack.read_form().layers == "epics:Ag@10.5"
 
     def test_it_follows_the_docks_scan(self, win):
         tab = win.materials_tab

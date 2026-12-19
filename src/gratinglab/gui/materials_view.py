@@ -31,13 +31,14 @@ KINDS = (
     ("factors", "Scattering factors + density", "Formula"),
     ("typical", "Typical-material model", "Formula"),
     ("cc0", "Bundled table (CC0)", "Table"),
+    ("epics", "Bundled X-ray factors (EPICS2025)", "Formula"),
 )
 
 
 def material_name(kind: str, name: str, density: str = "") -> str:
     """The coating name for the tab's fields; ``""`` when nothing is entered.
 
-    A density is optional for the first three kinds: a library table is
+    A density is optional for every kind but one: a library table is
     rescaled to it (``Au@17.5``), and a formula with none uses its default
     where one exists. A bundled CC0 table takes none, since its source states
     no density to rescale from, so one typed there is ignored.
@@ -47,7 +48,7 @@ def material_name(kind: str, name: str, density: str = "") -> str:
         return ""
     if kind == "cc0":
         return f"cc0:{name.removeprefix('cc0:')}"
-    prefix = {"table": "", "factors": "factors:", "typical": "typical:"}[kind]
+    prefix = {"table": "", "factors": "factors:", "typical": "typical:", "epics": "epics:"}[kind]
     return f"{prefix}{name}" + (f"@{density}" if density else "")
 
 
