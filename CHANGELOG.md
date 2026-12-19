@@ -10,7 +10,11 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
-## Unreleased
+## 0.5.8 (2026-12-18)
+
+A patch release: seven optical-constant tables ship with the package under
+the `cc0:` prefix. Nothing a calculation returns for an existing input has
+changed.
 
 ### Added
 
