@@ -164,8 +164,13 @@ where = ["src"]
 # `lookup("Au")` with the message that says what to do instead. A missing table
 # raises rather than degrading, so the difference cannot pass for a result.
 # SOURCES.md ships, because it is how a user finds out where to get one.
+# `epics_data/` ships X-ray scattering factors adapted from LLNL's EPICS2025,
+# which is CC BY 4.0, not public domain: its LICENSE.md, which gives the
+# credit and the changes that licence asks for, ships with it, and the files
+# resolve only as `coating="epics:<formula>"` (materials/epics.py).
 [tool.setuptools.package-data]
-"gratinglab.materials" = ["data/SOURCES.md", "cc0_data/*.csv", "cc0_data/*.json"]
+"gratinglab.materials" = ["data/SOURCES.md", "cc0_data/*.csv", "cc0_data/*.json",
+                          "epics_data/*.nff", "epics_data/metadata.json", "epics_data/LICENSE.md"]
 # The metrology wiki ships too, for the same reason: pages that exist in a
 # checkout and vanish on install are worse than no pages. The Help menu's
 # pages ship as well, but stay in docs/ and are copied in by setup.py, since

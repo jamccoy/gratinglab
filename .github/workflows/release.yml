@@ -66,6 +66,10 @@ jobs:
           for stem in ("Ag", "Al", "Au", "MgF2", "Pt", "SiO2", "fused-silica"):
               for suffix in (".csv", ".json"):
                   assert f"gratinglab/materials/cc0_data/{stem}{suffix}" in names, (stem, suffix)
+          # So do the EPICS2025 X-ray factors, with the CC BY 4.0 notice that
+          # licence requires (materials/epics.py).
+          for stem in ("metadata.json", "LICENSE.md", "Au.nff", "Si.nff", "O.nff"):
+              assert f"gratinglab/materials/epics_data/{stem}" in names, stem
           assert wiki, "metrology wiki missing from the wheel"
           # setup.py copies these in from docs/; see its docstring.
           assert "gratinglab/_docs/conventions.md" in names
@@ -95,6 +99,9 @@ jobs:
           assert "refractiveindex.info" in gold.source, gold.source
           assert len(materials.cc0.available()) == 7, materials.cc0.available()
           print(gold, materials.cc0.nk("Au", 633.0))
+          xray = materials.lookup("epics:Au")
+          assert "CC BY 4.0" in xray.source, xray.source
+          print(xray, xray.n([1.0]))
           PY
 
       # And the way out works from an install: a table in a user library is a

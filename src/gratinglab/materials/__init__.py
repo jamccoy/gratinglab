@@ -11,6 +11,7 @@ au = materials.typical("Au")   # a model, not a table: see typical.py
 sio2 = materials.lookup("factors:SiO2@2.2")   # from Si.nff and O.nff
 film = materials.lookup("Au@17.5")            # Au.txt rescaled to 17.5 g/cm^3
 gold = materials.lookup("cc0:Au")              # bundled, UV to IR: see cc0.py
+mirror = materials.lookup("epics:Au")          # bundled, X-ray: see epics.py
 ```
 
 A library is a directory of tables, one material per file, named for it:
@@ -26,6 +27,11 @@ A name beginning `cc0:` (`coating="cc0:Au"`) is one of the seven tables that
 do ship, ultraviolet to infrared, from the CC0 refractiveindex.info database:
 see :mod:`.cc0`. They are not in :func:`available` and never answer for a
 plain name, so `"Au"` with no table of yours still refuses.
+
+A name beginning `epics:` (`coating="epics:Au"`, `"epics:SiO2@2.2"`) is the
+X-ray index from bundled scattering factors, 100 eV to 30 keV, adapted from
+LLNL's EPICS2025 under CC BY 4.0: see :mod:`.epics`. It resolves as a
+`factors:` name does, but from files that ship, so it needs no library.
 
 A name beginning `typical:` (`coating="typical:Au"`) is not looked up in any
 library: it is the X-ray model in :mod:`.typical`, built from physical facts,
@@ -63,7 +69,7 @@ from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
 
-from . import cc0
+from . import cc0, epics
 from . import factors as _factors
 from .factors import ScatteringFactors, read_nff
 from .optical import (
@@ -90,6 +96,7 @@ __all__ = [
     "available",
     "cc0",
     "data_dir",
+    "epics",
     "factor_elements",
     "factors",
     "from_ari_file",
@@ -218,13 +225,16 @@ def lookup(name: str) -> OpticalConstants:
     ``typical:<formula>[@<density>]`` is the model in :mod:`.typical` instead,
     ``factors:<formula>[@<density>]`` is computed from tabulated scattering
     factors (:func:`factors`), ``cc0:<name>`` is a bundled CC0 table
-    (:mod:`.cc0`), and ``<name>@<density>`` is a CXRO table rescaled to that
-    density.
+    (:mod:`.cc0`), ``epics:<formula>[@<density>]`` is the same from bundled
+    EPICS2025 factors (:mod:`.epics`), and ``<name>@<density>`` is a CXRO
+    table rescaled to that density.
     """
     if name.startswith(TYPICAL_PREFIX):
         return from_name(name)
     if name.startswith(cc0.PREFIX):
         return _cc0(name)
+    if name.startswith(epics.PREFIX):
+        return _epics(*_split_density(name[len(epics.PREFIX):], name))
     if name.startswith(_factors.PREFIX):
         return factors(*_split_density(name[len(_factors.PREFIX):], name))
     if "@" in name:
@@ -254,6 +264,28 @@ def _cc0(name: str) -> OpticalConstants:
             "a CXRO export states the density it was made at."
         )
     return cc0.load(name)
+
+
+def _epics(formula: str, density: "float | None") -> OpticalConstants:
+    """A formula from the bundled EPICS2025 factors, refused as any unknown
+    name is when an element is not bundled or no density is known."""
+    if density is None:
+        if formula not in DENSITIES:
+            raise ValueError(
+                f"no default density for {formula!r}; write "
+                f"{epics.PREFIX}{formula}@<g/cm^3> (defaults exist for "
+                f"{', '.join(DENSITIES)})"
+            )
+        density = DENSITIES[formula]
+    suffix = "" if density == DENSITIES.get(formula) else f"@{density:g}"
+    try:
+        return epics.load(formula, density, name=f"{epics.PREFIX}{formula}{suffix}")
+    except KeyError as missing:
+        raise UnknownMaterial(
+            f"no bundled EPICS scattering factors for {missing.args[0]} in "
+            f"{formula!r}; there are {', '.join(epics.available())}. For another "
+            f"element use factors:{formula} with your own .nff files."
+        ) from None
 
 
 def _split_density(body: str, name: str) -> "tuple[str, float | None]":

@@ -24,6 +24,18 @@ entries under "Unreleased" into a section named for the new version;
   turns it off, as does `CI`, and `gratinglab.updates.disable()` for one
   process. The windows keep Help > Check for Updates and never print it.
 
+- **Bundled X-ray scattering factors, as `coating="epics:<formula>[@<density>]"`**:
+  f1 and f2 for 25 elements (H, B, C, N, O, F, Mg, Al, Si, Ti, Cr, Fe, Co,
+  Ni, Cu, Mo, Ru, Rh, Pd, Ag, Ta, W, Ir, Pt, Au), 100 eV to 30 keV, adapted
+  from LLNL's EPICS2025 photon library, which is licensed CC BY 4.0 rather
+  than public domain; `epics_data/LICENSE.md` carries the credit, the licence
+  link and the changes. f2 comes from the library's photoionization cross
+  sections and f1 by Kramers-Kronig, because its own anomalous scattering
+  factors read 5 to 33% high. A name resolves as a `factors:` one does,
+  independent atoms at a density, so it is unreliable near absorption edges;
+  `docs/epics-xray.md` says where, and how it compares with Chantler's FFAST.
+  `tools/epics_tables.py` rebuilds the files.
+
 ### Changed
 
 - **`CITATION.cff` gives the Zenodo concept DOI**,

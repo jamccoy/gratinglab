@@ -182,7 +182,8 @@ class GeometryPanel(QWidget):
             "Pick a table from your library, or type a model: typical:Au, "
             "factors:SiO2@2.2, or Au@17.5 for a table at another density. "
             "cc0:Au, cc0:Al and the other bundled UV-to-IR tables need no "
-            "library."
+            "library, and nor do epics:Au or epics:SiO2@2.2, X-ray from "
+            "bundled scattering factors (100 eV to 30 keV)."
         )
         coating.activated.connect(lambda _i: self.changed.emit())
         coating.lineEdit().editingFinished.connect(self.changed.emit)
@@ -451,4 +452,4 @@ def _value(widget: QWidget) -> str:
 
 def _is_model_name(name: str) -> bool:
     """A coating that resolves without a library file, so no listing has it."""
-    return name.startswith(("typical:", "factors:", "cc0:")) or "@" in name
+    return name.startswith(("typical:", "factors:", "cc0:", "epics:")) or "@" in name

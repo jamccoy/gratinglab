@@ -13,6 +13,16 @@ each carries a `.json` naming its paper, and `docs/cc0-materials.md` lists
 them and where the sources disagree. They live under their own prefix so
 that this directory staying empty still means what it did.
 
+For X-rays, `../epics_data/` ships atomic scattering factors for 25 elements,
+100 eV to 30 keV, reached only as `coating="epics:<formula>[@<density>]"`.
+They are adapted from LLNL's EPICS2025 photon library, which LLNL licenses
+under Creative Commons Attribution 4.0. That is the one bundled source that is
+not public domain: it may be shared and changed so long as LLNL is credited,
+the licence is linked and the changes are stated, which
+`../epics_data/LICENSE.md` does and which must travel with the files. No
+public domain X-ray source was found: NIST's FFAST tables are Standard
+Reference Data under the SRD Act, and CXRO's have no licence.
+
 Until 2026-11-11 the repository carried one, `Au.txt`: a verbatim CXRO/Henke
 export of gold, 200 eV to 2 keV in 500 points, used by the test suite. It never
 shipped in a wheel or sdist, and it remains in the git history and in the
@@ -50,6 +60,10 @@ A table you add is governed by whoever published it, not by gratinglab's
 licence.
 
 ## Citation
+
+Work using the `epics:` factors should credit LLNL's EPICS2025 (EPDL2025) and
+its documentation, D. E. Cullen, IAEA-NDS-225 (2017), IAEA-NDS-228 (2019) and
+IAEA-NDS-242 (2023), as `epics_data/LICENSE.md` sets out.
 
 Work using CXRO tables should cite the compilation behind them:
 

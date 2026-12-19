@@ -209,7 +209,14 @@ refractiveindex.info database: `coating="cc0:Al"`, `cc0:Au`, `cc0:Ag`, `cc0:Pt`,
 [`docs/cc0-materials.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/cc0-materials.md)
 lists their sources and where those disagree with other measurements.
 
-Beyond those, the package carries no optical constant tables, so X-ray absolute
+For X-rays, scattering factors for 25 elements ship too, 100 eV to 30 keV, adapted
+from LLNL's EPICS2025 under CC BY 4.0: `coating="epics:Au"`, or any formula at a
+density, such as `epics:SiO2@2.2`. They are independent-atom values, so not to be
+trusted near absorption edges;
+[`docs/epics-xray.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/epics-xray.md)
+has the licence, how they are made and how they compare with FFAST.
+
+Beyond those, the package carries no optical constant tables, so other absolute
 efficiencies, and the `coating="Au"` examples above, require tables supplied by the
 user. A library is a directory of such tables, one
 material per file, each named after its material:
@@ -449,6 +456,7 @@ Help for the app is on its
 | [`docs/theory/metrology.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/theory/metrology.md) | The assumptions of the AFM pipeline, what it measures and what it does not, including what tip erosion can recover |
 | [`docs/typical-materials.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/typical-materials.md) | The X-ray index model used without a table, what it is checked against, and its measured accuracy |
 | [`docs/cc0-materials.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/cc0-materials.md) | The bundled `cc0:` tables: datasets, ranges, resampling, and where the sources disagree |
+| [`docs/epics-xray.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/epics-xray.md) | The bundled `epics:` X-ray scattering factors: CC BY 4.0 licence, how they are made, how they compare with FFAST, and where not to use them |
 | [`docs/findings.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/findings.md) | Empirical results, each with the evidence for it |
 | [`docs/references.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/references.md) | The literature each part of the package is based on |
 | [`docs/mutation-testing.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/mutation-testing.md) | What is mutated, what is not, and how to interpret a surviving mutant |
