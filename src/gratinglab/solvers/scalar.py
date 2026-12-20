@@ -52,6 +52,10 @@ lambda/period or with the number of propagating orders.
 
 ``docs/theory/scalar.md`` §5 gives the full derivation and evidence, and
 ``docs/conventions.md`` §9 is the reference for every formula here.
+
+Where the coating is lossless, the orders transmitted into it are filled in
+too, by the same phase with the substrate index put in; that half lives in
+``_scalar_transmission`` and ``docs/theory/scalar-transmission.md``.
 """
 
 from __future__ import annotations
@@ -75,6 +79,7 @@ from ..problem import Problem
 from ..result import EfficiencyScan, Provenance
 from ..materials.fresnel import RoughnessModel, reflectivity
 from .base import Capabilities, Progress, register
+from ._scalar_transmission import TransmittedRun, guard_warnings, transmit
 from ._scalar_groove import (
     ReflectivityModel,
     Visibility,
@@ -423,11 +428,35 @@ class ScalarSolver:
             )
         efficiency = efficiency * np.asarray(scale)[:, None]
 
+        # ------------ transmitted orders, into a lossless coating ------------
+        # The relief is cut into the coating, so where that material is
+        # lossless the light that does not reflect goes on into it. See
+        # `_scalar_transmission` and docs/theory/scalar-transmission.md.
+        transmitted = (
+            transmit(
+                t,
+                height,
+                problem.depth,
+                problem.period,
+                wavelengths,
+                np.asarray(coating.n(wavelengths), dtype=np.complex128),
+                sin_alpha,
+                cos_alpha,
+                sin_gamma,
+                illumination.polarization,
+            )
+            if coating is not None
+            else None
+        )
+
         return EfficiencyScan(
             wavelengths=wavelengths,
             orders=all_orders,
             efficiency=efficiency,
             propagating=propagating,
+            transmission=(
+                transmitted.transmission if transmitted is not None else None
+            ),
             provenance=self._provenance(
                 problem,
                 illumination,
@@ -438,6 +467,7 @@ class ScalarSolver:
                 time.perf_counter() - started,
                 coating,
                 reflection,
+                transmitted,
             ),
         )
 
@@ -452,6 +482,7 @@ class ScalarSolver:
         elapsed: float,
         coating: "OpticalConstants | None" = None,
         reflection: "_Reflection | None" = None,
+        transmitted: TransmittedRun | None = None,
     ) -> Provenance:
         """Record the run, including every validity guard it tripped."""
         from .. import __version__
@@ -599,10 +630,21 @@ class ScalarSolver:
             )
 
         if illumination.polarization != "unpolarized":
-            warnings.append(
-                f"result is labelled {illumination.polarization} but scalar "
-                "theory neglects polarization; TE and TM are identical here"
-            )
+            if transmitted is not None and transmitted.factor != "unpolarized":
+                warnings.append(
+                    f"result is labelled {illumination.polarization} but scalar "
+                    "theory neglects polarization; the reflected orders are "
+                    "the same for TE and TM, and only the transmitted orders' "
+                    "interface factor depends on it"
+                )
+            else:
+                warnings.append(
+                    f"result is labelled {illumination.polarization} but scalar "
+                    "theory neglects polarization; TE and TM are identical here"
+                )
+
+        if transmitted is not None:
+            warnings.extend(guard_warnings(transmitted, illumination.polarization))
 
         if coating is not None:
             # A model (materials.typical) names the bands it cannot answer for.
@@ -613,6 +655,9 @@ class ScalarSolver:
         # renormalising by the sum (thesis Appendix D) would destroy exactly
         # that information.
         totals = np.where(propagating, efficiency, 0.0).sum(axis=1)
+        if transmitted is not None:
+            # Into a lossless substrate the conserved quantity is R + T.
+            totals = totals + transmitted.transmission.total
         deviation = float(np.abs(totals - 1.0).max())
         if deviation > 0.01:
             worst = float(totals[np.argmax(np.abs(totals - 1.0))])
@@ -620,7 +665,7 @@ class ScalarSolver:
             warnings.append(
                 f"summed efficiency reaches {worst:.4f}, {100 * deviation:.1f}% "
                 f"{direction} unity. Expected: the thin-element approximation "
-                "for a reflection grating does not conserve energy, because the "
+                "for a relief grating does not conserve energy, because the "
                 "phase depends on the exit direction and the coefficients are "
                 "therefore not a Parseval pair. Kept that way because the "
                 "energy-conserving alternative violates Lorentz reciprocity. "
@@ -631,7 +676,9 @@ class ScalarSolver:
                     ". Note this run is absolute, so part of the deficit is "
                     "ordinary absorption in the coating rather than the "
                     "approximation straying"
-                    if coating is not None and worst < 1.0
+                    if coating is not None
+                    and worst < 1.0
+                    and (transmitted is None or not transmitted.lossless.all())
                     else ""
                 )
             )
@@ -672,6 +719,15 @@ class ScalarSolver:
                         "shadowed_fraction": reflection.shadowed_fraction,
                     }
                     if reflection.masked
+                    else {}
+                ),
+                **(
+                    {
+                        "transmission_factor": transmitted.factor,
+                        "klein_cook_q": transmitted.klein_cook,
+                        "transmission_phase_depth": transmitted.phase_depth,
+                    }
+                    if transmitted is not None
                     else {}
                 ),
                 "alpha_deg": illumination.alpha_deg,

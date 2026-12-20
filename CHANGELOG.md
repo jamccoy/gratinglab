@@ -10,6 +10,29 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
+## Unreleased
+
+### Added
+
+- **The scalar solver gives transmitted orders an efficiency** (#83): where
+  the coating a relief is cut into is lossless, `scan.transmission` holds
+  the orders transmitted into it, as RCWA's does. The phase is the
+  reflective one with the substrate index put in, order by order, so the
+  result stays reciprocal; the flux factor is the flat-interface Fresnel
+  transmittance for the polarization asked for. Two warnings name the rcwa
+  solver: a Klein-Cook Q above 0.17, where the groove region is too thick,
+  and a phase depth above π, where even a thin grating missed RCWA by 0.04
+  or more. `docs/theory/scalar-transmission.md` has the design and the
+  measurements.
+
+### Changed
+
+- **A scalar run with a lossless coating now reports R + T.** Its energy
+  warning counts the transmitted orders, so a glass grating that used to
+  report its summed efficiency far below unity no longer does, and its
+  polarization warning says that only the transmitted orders depend on
+  polarization. The reflected orders are unchanged.
+
 ## 0.5.10 (2026-12-19)
 
 A patch release: the coatings window offers the bundled EPICS2025 factors

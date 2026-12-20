@@ -1,7 +1,11 @@
-# Scalar transmission: a design draft (#83)
+# Scalar transmission: the design (#83)
 
-**Status: proposal, 2026-11-20. Nothing here is implemented.** It answers the
-three open questions in issue #83 and records the measurements they rest on.
+**Status: slice 1 implemented, unreleased (2026-12-20).** `ScalarSolver`
+fills `EfficiencyScan.transmission` for a relief cut into a lossless coating,
+in `src/gratinglab/solvers/_scalar_transmission.py`, with the choices recorded
+in §7. Slice 2, free-standing bars, is not started. The draft below was
+written on 2026-11-20 and answers the three open questions in issue #83 and
+records the measurements they rest on.
 The app half is magmacrunch-media/gratinglab#44, which draws transmitted
 orders today and has no efficiency to give them.
 
@@ -207,19 +211,36 @@ What these say:
 - **Thick.** No scalar code. Warn above a Q threshold, the way
   `_REDUCED_RATIO_WARN` warns, and say in the warning which solver to use.
 
-## 7. Open, for a person to decide
+## 7. Decided, 2026-12-20
 
-1. The order-dependent phase alone, or both phases behind an option.
-2. Interface factor: TE throughout, the polarization asked for, or the mean.
-3. The warning threshold in Q, and whether the phase excursion joins it.
-   In §5, every case with Q at or below 0.17 and a phase excursion of π or
-   less agrees with RCWA to within 0.01 on its strong orders. Every 2π case
-   misses by 0.04 or more, even at Q = 0.021.
-4. Whether slice 2 is wanted at all, or whether X-ray transmission gratings are
-   always RCWA territory in practice. HETG-like bars at Q ≈ 0.08 suggest
-   scalar would be useful there.
+1. **The order-dependent phase alone.** No option for the order-free one.
+2. **The interface factor follows the polarization asked for**: Fresnel
+   TE, TM, or their mean for unpolarized. In a conical mount the groove's
+   TE and TM are not the interface's s and p, so there the mean is used
+   whatever was asked, and a warning says so. The reflected side still
+   averages s and p (`scalar.md` §9), so R + T reaches 1 in the shallow
+   limit for unpolarized light, and for TE or TM only at normal incidence.
+3. **Warn above Q = 0.17, and separately above a phase depth of π**, each
+   warning naming the rcwa solver. Q is taken at the reduced wavelength
+   and the coating's real index; the phase depth is the zero order's,
+   k h sin γ |cos α + n' cos β'₀|. Both are recorded in the provenance
+   notes. At oblique incidence the phase depth of a groove that is a π
+   step at normal incidence exceeds π (1.10 π at 30°), so it warns there;
+   that region was not measured.
+4. **Slice 1 first.** Bars wait for a later decision.
 
-## 8. How it would be checked
+One rule was carried over rather than decided: a wavelength counts as
+lossless when the coating's tabulated k is exactly zero, as in RCWA, so the
+two solvers record transmission at the same wavelengths. Real glass tables
+carry small nonzero k (the bundled `cc0:fused-silica` reads 1e-12 at
+300 nm), so they transmit only where the table says exactly 0.
+
+## 8. How it is checked
+
+`tests/test_scalar_transmission.py` holds the first four, with one change
+from the plan: the solver cannot send light in from the substrate, so
+reciprocity is checked on the interface factor's symmetry under a swap of
+the media, and the phase's own symmetry is the reflective one's.
 
 - Shallow limit: zero order to Fresnel T, and R₀ + T₀ → 1 with the substrate's
   Fresnel R on the reflected side.
