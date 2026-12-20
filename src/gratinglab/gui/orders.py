@@ -15,6 +15,11 @@ with the peak it was judged on, and can be shown or hidden by the user.
 The logic lives in this module instead of in the panel, so that the default
 can be tested without a window and the rule is documented where a reader will
 find it.
+
+A scan with transmitted orders still gets one entry per order `m`, and that
+entry shows or hides both the reflected and the transmitted curve. A
+substrate of index `n` admits more orders than the vacuum above it, so an
+order may exist only on the transmitted side; it gets an entry of its own.
 """
 
 from __future__ import annotations
@@ -57,36 +62,71 @@ class OrderSummary:
     column
         Its column in ``scan.efficiency``. It is carried explicitly so that a
         caller never has to search ``scan.orders`` again and cannot get the
-        mapping wrong.
+        mapping wrong. ``None`` for an order only the substrate admits.
     peak
-        Largest efficiency over the scanned wavelengths. The default rule is
-        applied to this value, and the panel shows it next to each entry.
+        Largest efficiency over the scanned wavelengths, reflected or
+        transmitted. The default rule is applied to this value.
     ever_propagating
-        Whether the order propagates at any wavelength in the scan. An order
-        that is evanescent throughout has nothing to plot. It is listed anyway,
-        greyed out, because the fact that the order exists and carries no
-        power is itself informative.
+        Whether the order propagates at any wavelength in the scan, on either
+        side. An order that is evanescent throughout has nothing to plot. It
+        is listed anyway, greyed out, because the fact that the order exists
+        and carries no power is itself informative.
+    reflected_peak, transmitted_peak
+        The two sides' own peaks, which the panel shows. ``None`` where the
+        scan has no such order, or no transmission at all; a side whose order
+        is evanescent throughout reads ``None`` too, so the label can say so.
+    transmits
+        Whether the scan has transmitted orders at all, which decides whether
+        the label names the two sides.
     """
 
     order: int
-    column: int
+    column: int | None
     peak: float
     ever_propagating: bool
+    reflected_peak: float | None = None
+    transmitted_peak: float | None = None
+    transmits: bool = False
 
 
 def summarize(scan: "EfficiencyScan") -> tuple[OrderSummary, ...]:
-    """Describe every order in a scan, in the scan's own order."""
-    peaks = scan.efficiency.max(axis=0)
-    propagating = scan.propagating.any(axis=0)
-    return tuple(
-        OrderSummary(
-            order=int(order),
-            column=column,
-            peak=float(peaks[column]),
-            ever_propagating=bool(propagating[column]),
-        )
-        for column, order in enumerate(scan.orders)
+    """Describe every order in a scan.
+
+    In the scan's own order. With transmitted orders the two sides' orders
+    are merged and sorted, so one only the substrate admits sits beside its
+    neighbours rather than at the end.
+    """
+    reflected = _side(scan.orders, scan.efficiency, scan.propagating)
+    transmission = scan.transmission
+    transmitted = (
+        {} if transmission is None
+        else _side(transmission.orders, transmission.efficiency, transmission.propagating)
     )
+    columns = {int(m): c for c, m in enumerate(scan.orders)}
+    ordered = sorted(set(columns) | set(transmitted)) if transmitted else list(columns)
+    summaries = []
+    for order in ordered:
+        r_peak, r_live = reflected.get(order, (0.0, False))
+        t_peak, t_live = transmitted.get(order, (0.0, False))
+        summaries.append(OrderSummary(
+            order=order,
+            column=columns.get(order),
+            peak=max(r_peak, t_peak),
+            ever_propagating=r_live or t_live,
+            reflected_peak=r_peak if r_live else None,
+            transmitted_peak=t_peak if t_live else None,
+            transmits=transmission is not None,
+        ))
+    return tuple(summaries)
+
+
+def _side(orders, efficiency, propagating) -> dict[int, tuple[float, bool]]:
+    """Each order's peak and whether it ever propagates, on one side."""
+    peaks = efficiency.max(axis=0)
+    live = propagating.any(axis=0)
+    return {
+        int(m): (float(peaks[c]), bool(live[c])) for c, m in enumerate(orders)
+    }
 
 
 def default_visible(
@@ -150,7 +190,17 @@ def describe(summary: OrderSummary) -> str:
     The order is always signed, because its sign is physically meaningful
     (`+3` and `-3` diffract to opposite sides), and an unsigned `3` in a list
     next to `-3` would read as ambiguous instead of positive.
+
+    For a scan with transmitted orders the label gives each side its own
+    peak, ``m=+3   R 0.4127  T 0.0310``, and a side
+    with nothing to plot reads ``-``.
     """
     if not summary.ever_propagating:
         return f"m={summary.order:+d}   evanescent"
-    return f"m={summary.order:+d}   peak {summary.peak:.4f}"
+    if not summary.transmits:
+        return f"m={summary.order:+d}   peak {summary.peak:.4f}"
+    r, t = (
+        "-" if peak is None else f"{peak:.4f}"
+        for peak in (summary.reflected_peak, summary.transmitted_peak)
+    )
+    return f"m={summary.order:+d}   R {r}  T {t}"

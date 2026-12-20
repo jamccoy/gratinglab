@@ -24,6 +24,12 @@ entries under "Unreleased" into a section named for the new version;
   and a phase depth above π, where even a thin grating missed RCWA by 0.04
   or more. `docs/theory/scalar-transmission.md` has the design and the
   measurements.
+- **The efficiency plot draws each transmitted order**, dashed, in the
+  colour of the reflected order with the same m, wherever a scan has
+  transmitted orders: the scalar, RCWA, integral and C-method tabs. One
+  checkbox in the order list shows or hides both, its label gives each
+  side's peak (`m=+1   R 0.0007  T 0.0158`), and an order only the
+  substrate admits gets an entry of its own. The Compare tab is unchanged.
 
 ### Changed
 

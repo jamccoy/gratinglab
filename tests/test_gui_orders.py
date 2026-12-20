@@ -212,3 +212,62 @@ class TestPurity:
                 imported.add(node.module.split(".")[0])
 
         assert not {"tkinter", "PySide6", "PyQt6", "matplotlib"} & imported
+
+
+def make_transmitting_scan():
+    """Reflected orders -1..1, transmitted -2..2, with m=+2 never propagating."""
+    from gratinglab.result import Transmission
+
+    wavelengths = np.array([1.0, 2.0])
+    reflected = np.array([[0.01, 0.02, 0.03], [0.02, 0.04, 0.06]])
+    transmitted = np.array(
+        [[0.05, 0.10, 0.50, 0.20, 0.0], [0.04, 0.30, 0.40, 0.10, 0.0]]
+    )
+    propagating = np.ones_like(transmitted, dtype=bool)
+    propagating[:, 4] = False
+    return EfficiencyScan(
+        wavelengths=wavelengths,
+        orders=np.array([-1, 0, 1]),
+        efficiency=reflected,
+        propagating=np.ones_like(reflected, dtype=bool),
+        provenance=Provenance("test"),
+        transmission=Transmission(
+            orders=np.arange(-2, 3), efficiency=transmitted, propagating=propagating
+        ),
+    )
+
+
+class TestTransmittedOrders:
+    """One entry per order covers both sides of the grating."""
+
+    def test_both_sides_merge_into_one_sorted_list(self):
+        summaries = summarize(make_transmitting_scan())
+        assert [s.order for s in summaries] == [-2, -1, 0, 1, 2]
+
+    def test_an_order_only_the_substrate_admits_has_no_column(self):
+        by_order = {s.order: s for s in summarize(make_transmitting_scan())}
+        assert by_order[-2].column is None
+        assert by_order[-2].reflected_peak is None
+        assert by_order[-2].transmitted_peak == pytest.approx(0.05)
+        assert by_order[1].column == 2
+
+    def test_the_rule_judges_the_larger_side(self):
+        """An order whose power all goes into the substrate is still offered."""
+        by_order = {s.order: s for s in summarize(make_transmitting_scan())}
+        assert by_order[0].peak == pytest.approx(0.50)
+        assert by_order[0].reflected_peak == pytest.approx(0.04)
+
+    def test_an_order_evanescent_on_every_side_is_marked(self):
+        by_order = {s.order: s for s in summarize(make_transmitting_scan())}
+        assert not by_order[2].ever_propagating
+        assert "evanescent" in describe(by_order[2])
+
+    def test_the_label_names_each_side(self):
+        by_order = {s.order: s for s in summarize(make_transmitting_scan())}
+        assert describe(by_order[0]) == "m=+0   R 0.0400  T 0.5000"
+        assert describe(by_order[-2]) == "m=-2   R -  T 0.0500"
+
+    def test_a_reflection_only_scan_keeps_its_old_label(self):
+        (summary, *_) = summarize(make_scan([0.4, 0.1]))
+        assert not summary.transmits
+        assert describe(summary) == "m=+0   peak 0.4000"

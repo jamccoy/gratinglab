@@ -240,3 +240,35 @@ class TestSwitching:
 
         with pytest.raises(ValueError, match="unknown theme"):
             theming.manager().set_choice("sepia")
+
+
+class TestTransmittedCurves:
+    """Each transmitted order is dashed, in its reflected twin's colour."""
+
+    def draw(self, visible):
+        from matplotlib.figure import Figure
+
+        from test_gui_orders import make_transmitting_scan
+
+        axes = Figure().add_subplot(1, 1, 1)
+        colors = draw_efficiency(axes, make_transmitting_scan(), visible, THEMES["light"])
+        return {line.get_label(): line for line in axes.get_lines()}, colors
+
+    def test_a_transmitted_order_shares_its_colour_and_is_dashed(self):
+        lines, colors = self.draw({-1, 0, 1})
+        for m in (-1, 0, 1):
+            assert lines[f"T m={m:+d}"].get_color() == lines[f"m={m:+d}"].get_color()
+            assert lines[f"T m={m:+d}"].get_linestyle() != "-"
+
+    def test_an_order_only_the_substrate_admits_gets_a_colour(self):
+        lines, colors = self.draw({-2})
+        assert lines["T m=-2"].get_color() == colors[-2]
+        assert "m=-2" not in lines
+
+    def test_one_switch_hides_both_sides(self):
+        lines, _ = self.draw({1})
+        assert "m=+0" not in lines and "T m=+0" not in lines
+
+    def test_an_order_that_never_propagates_draws_no_line(self):
+        lines, _ = self.draw({2})
+        assert "T m=+2" not in lines

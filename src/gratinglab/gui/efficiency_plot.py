@@ -8,6 +8,9 @@ test.
 The legend sits outside the axes, on the right. Inside, it covered the
 curves it was naming: at the reference geometry the top-right corner is
 where the low orders peak.
+
+A transmitted order is drawn dashed, in its reflected twin's colour, so the
+two sides of one order read as a pair. One visibility switch covers both.
 """
 
 from __future__ import annotations
@@ -25,6 +28,10 @@ __all__ = ["draw_efficiency"]
 #: More entries than this and the legend takes a second column.
 _LEGEND_ROWS = 20
 
+#: Dash pattern for transmitted orders: longer than the dotted T total and
+#: unlike Σ's even dashes, so neither is mistaken for an order.
+_TRANSMITTED_DASHES = (0, (5.0, 2.0))
+
 
 def draw_efficiency(
     axes, scan: "EfficiencyScan", visible: Collection[int], theme: Theme
@@ -35,7 +42,11 @@ def draw_efficiency(
     colour assignment, so toggling one never recolours the rest. The returned
     mapping is what the order list's swatches show.
     """
-    colors = order_colors((int(m) for m in scan.orders), theme)
+    transmission = scan.transmission
+    every_order = {int(m) for m in scan.orders}
+    if transmission is not None:
+        every_order |= {int(m) for m in transmission.orders}
+    colors = order_colors(every_order, theme)
     axes.clear()
     style_axes(axes, theme)
     for index, order in enumerate(scan.orders):
@@ -46,6 +57,16 @@ def draw_efficiency(
             scan.wavelengths, scan.efficiency[:, index],
             color=colors[order], lw=1.3, label=f"m={order:+d}",
         )
+    if transmission is not None:
+        for index, order in enumerate(transmission.orders):
+            order = int(order)
+            if order not in visible or not transmission.propagating[:, index].any():
+                continue
+            axes.plot(
+                scan.wavelengths, transmission.efficiency[:, index],
+                color=colors[order], lw=1.1, ls=_TRANSMITTED_DASHES,
+                label=f"T m={order:+d}",
+            )
     axes.plot(
         scan.wavelengths, scan.total,
         color=theme.ink, ls="--", lw=1.0, alpha=0.7, label="Σ",
