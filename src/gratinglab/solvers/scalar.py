@@ -56,6 +56,8 @@ lambda/period or with the number of propagating orders.
 Where the coating is lossless, the orders transmitted into it are filled in
 too, by the same phase with the substrate index put in; that half lives in
 ``_scalar_transmission`` and ``docs/theory/scalar-transmission.md``.
+Free-standing bars (``Problem.support``) take a path of their own, in
+``_scalar_bars``: a transmittance with vacuum on both sides.
 """
 
 from __future__ import annotations
@@ -144,6 +146,7 @@ class ScalarSolver:
         rigorous=False,
         handles_undercut=False,
         reports_progress=True,
+        handles_free_standing=True,
     )
 
     def solve(
@@ -312,6 +315,27 @@ class ScalarSolver:
 
         t = np.linspace(0.0, 1.0, quadrature_points, endpoint=False)
         height = np.asarray(problem.height_nm(t), dtype=np.float64)
+        if problem.support is not None:
+            # Free-standing bars are a transmittance with vacuum on both
+            # sides, not a reflecting relief: a path of their own
+            # (`_scalar_bars`, docs/theory/scalar-transmission.md section 9).
+            from ._scalar_bars import solve_bars
+
+            return solve_bars(
+                problem,
+                illumination,
+                wavelengths,
+                all_orders,
+                t,
+                height,
+                coating,
+                quadrature_points,
+                visibility,
+                reflectivity_model,
+                started,
+                progress,
+            )
+
         # exp(-2*pi*i*m*t) for every order, reused at every wavelength.
         kernel = np.exp(-2j * np.pi * all_orders[:, None] * t[None, :])
 

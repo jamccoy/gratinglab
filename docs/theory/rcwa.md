@@ -43,6 +43,7 @@ same grating to both:
 | substrate | the same material, semi-infinite, below the bottom of the grooves |
 | material | `problem.coating`, falling back to `substrate` (as the integral solver does); naming neither is refused |
 | layers | `problem.layers`, conformal, on top of the grating (§6) |
+| support | `problem.support`: unset, the substrate above; `FreeStanding`, vacuum below the bars instead, and any membrane as a homogeneous slab between ([`scalar-transmission.md`](scalar-transmission.md) §9). The transmitted orders then leave into vacuum, and `absorption` is what the bars and the membrane absorb |
 
 Efficiencies are **absolute** (conventions §5). The method needs a complex
 index; there is no perfect-conductor mode, because a perfect conductor has no
@@ -312,6 +313,7 @@ layer, and nothing has needed one.
 | a material with gain (`Im n < 0`) | `ValueError`, as in the integral solver |
 | `truncation` below the highest order the scan reports | `ValueError`, naming the order |
 | a perfect conductor | not offered; use the integral solver |
+| conformal layers on free-standing bars | `UnsupportedConfiguration`: a layer would also coat the bars' undersides and the gaps, which the groove geometry does not describe |
 
 Two things are *not* refused, and are recorded instead: a staircased profile
 (§5, warned for an absorbing material in TM) and a Rayleigh anomaly (§4, flagged

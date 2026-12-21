@@ -80,13 +80,22 @@ class Groove:
     slabs: tuple[tuple[float, tuple[tuple[float, float, int], ...]], ...]
     exact: bool
 
-    def stack(self, indices, *, superstrate: complex = 1.0) -> Stack:
+    def stack(
+        self,
+        indices,
+        *,
+        superstrate: complex = 1.0,
+        substrate: complex | None = None,
+        below: tuple[Slab, ...] = (),
+    ) -> Stack:
         """Superstrate above, the slabs, and the grating's material below.
 
         ``indices[k]`` is the index of key ``k``: the grating's own material,
         then each layer. The substrate is the grating's material, which is the
         mapping a :class:`~gratinglab.problem.Problem` makes (``rcwa.md``
-        section 1).
+        section 1), unless ``substrate`` names another: free-standing bars
+        (``Problem.support``) stand over vacuum, with any membrane as a
+        homogeneous slab in ``below``.
         """
         grating = tuple(
             Slab(
@@ -96,7 +105,12 @@ class Groove:
             )
             for thickness, segments in self.slabs
         )
-        return Stack(superstrate=superstrate, grating=grating, substrate=indices[0])
+        return Stack(
+            superstrate=superstrate,
+            grating=grating,
+            substrate=indices[0] if substrate is None else substrate,
+            below=below,
+        )
 
 
 #: Bisection steps refining a staircase wall from its sampled position. The

@@ -108,6 +108,10 @@ class Capabilities:
         Whether the backend models ``Problem.layers``, the conformal layers
         on a coated grating. A backend that cannot must refuse a problem with
         any, rather than solve the bare grating beneath them.
+    handles_free_standing
+        Whether the backend models ``Problem.support``, bars standing in
+        vacuum. A backend that cannot must refuse such a problem, rather than
+        solve ridges on a substrate in its place.
     reports_progress
         Whether the backend accepts a ``progress`` keyword and honours the
         contract in :class:`Solver`. This is declared instead of assumed
@@ -135,6 +139,7 @@ class Capabilities:
     handles_undercut: bool = False
     reports_progress: bool = False
     handles_layers: bool = False
+    handles_free_standing: bool = False
     accuracy_ceiling: int | None = None
 
     def check(self, problem: Problem, illumination: Illumination) -> None:
@@ -156,6 +161,13 @@ class Capabilities:
                 f"has {len(problem.layers)}. Solving the bare grating instead "
                 "would answer a different question; use a backend that "
                 "declares handles_layers (rcwa)."
+            )
+        if not self.handles_free_standing and problem.support is not None:
+            raise UnsupportedConfiguration(
+                f"{self.name} cannot model free-standing bars (Problem.support). "
+                "Solving ridges on a substrate instead would answer a different "
+                "question; use a backend that declares handles_free_standing "
+                "(rcwa, scalar)."
             )
         if not self.handles_undercut and not problem.profile.is_single_valued():
             raise UnsupportedConfiguration(

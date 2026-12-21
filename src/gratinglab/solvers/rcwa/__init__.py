@@ -30,6 +30,11 @@ substrate the transmitted orders are recorded as the scan's ``transmission``;
 ``absorption`` is what is absorbed, in the ridges or, for an absorbing
 substrate, in the substrate itself.
 
+Free-standing bars (``Problem.support``) are the same slabs over a vacuum
+substrate, with any membrane as a homogeneous slab beneath them; the
+transmitted orders are then those leaving into vacuum, and ``absorption`` is
+what the bars and the membrane absorb.
+
 A bare lamellar groove is one exact slab. Any other single-valued profile,
 and any grating carrying layers, is a staircase of ``slices`` slabs, which by
 default follow ``truncation`` so the one knob refines both; an undercut
@@ -51,7 +56,7 @@ from .._conditioning import ESTIMATOR, ConditionLog
 from .._execution import capped_blas, check_blas_threads, check_workers, run_rows
 from ..base import Capabilities, Progress, UnsupportedConfiguration, register
 from ._core import incident_field, solve_stack
-from ._stack import groove_geometry
+from ._stack import Slab, groove_geometry
 
 __all__ = ["RcwaSolver", "rcwa", "required_truncation"]
 
@@ -147,6 +152,7 @@ class RcwaSolver:
         handles_undercut=False,
         reports_progress=True,
         handles_layers=True,
+        handles_free_standing=True,
     )
 
     def solve(
@@ -192,6 +198,13 @@ class RcwaSolver:
             :class:`~gratinglab.solvers.base.Solver`.
         """
         self.capabilities.check(problem, illumination)
+        support = problem.support
+        if support is not None and problem.layers:
+            raise UnsupportedConfiguration(
+                "rcwa does not yet model conformal layers on free-standing bars: "
+                "a layer would also have to coat the bars' undersides and the "
+                "gaps, which the groove geometry does not describe"
+            )
 
         wavelengths = np.atleast_1d(np.asarray(wavelengths, dtype=np.float64))
         if wavelengths.ndim != 1:
@@ -240,6 +253,13 @@ class RcwaSolver:
 
         names = [material] + [layer.material for layer in problem.layers]
         layer_constants = [lookup(layer.material) for layer in problem.layers]
+        membrane = support.membrane if support is not None else None
+        membrane_constants = (lookup(membrane.material),) if membrane is not None else ()
+        membrane_indices = (
+            np.asarray(membrane_constants[0].n(wavelengths), dtype=np.complex128)
+            if membrane is not None
+            else None
+        )
         table = np.stack(
             [indices]
             + [
@@ -251,10 +271,13 @@ class RcwaSolver:
         # A model (materials.typical) names the bands it cannot answer for.
         material_caveats = [
             caveat
-            for each in (constants, *layer_constants)
+            for each in (constants, *layer_constants, *membrane_constants)
             for caveat in each.caveats(wavelengths)
         ]
-        for name, column in zip(names, table.T):
+        checked = list(zip(names, table.T))
+        if membrane is not None:
+            checked.append((membrane.material, membrane_indices))
+        for name, column in checked:
             if (column.imag < 0.0).any():
                 raise ValueError(
                     f"material {name!r} tabulates a negative absorption (gain); "
@@ -263,9 +286,16 @@ class RcwaSolver:
 
         # Orders transmitted into the substrate, wherever it is lossless: the
         # substrate admits more than the vacuum does, and every one of them
-        # must sit inside the harmonic window too.
+        # must sit inside the harmonic window too. Under free-standing bars
+        # the substrate is vacuum, which admits exactly the reflected orders.
+        substrate = indices if support is None else np.ones_like(indices)
         needed, reason = required_truncation(
-            problem.period, sin_alpha, sin_gamma, wavelengths, indices, material
+            problem.period,
+            sin_alpha,
+            sin_gamma,
+            wavelengths,
+            substrate,
+            material if support is None else "the vacuum below the bars",
         )
         if truncation < needed:
             raise ValueError(
@@ -273,11 +303,11 @@ class RcwaSolver:
                 f"but {reason}; need at least {needed}"
             )
         harmonics = np.arange(-truncation, truncation + 1)
-        lossless = indices.imag == 0.0
+        lossless = substrate.imag == 0.0
         cone = np.zeros((len(wavelengths), len(harmonics)), dtype=bool)
         for row in np.flatnonzero(lossless):
             kx = kx_of(harmonics, wavelengths[row])
-            cone[row] = kx**2 + cos_gamma**2 <= indices[row].real ** 2
+            cone[row] = kx**2 + cos_gamma**2 <= substrate[row].real ** 2
         transmitted_columns = np.flatnonzero(cone.any(axis=0))
 
         groove = groove_geometry(
@@ -306,8 +336,17 @@ class RcwaSolver:
         def solve_row(row: int, _state: None):
             # Only the top plane: `absorbed` is all the scan records, and the
             # interior planes cost a product chain and a solve each.
+            if support is None:
+                stack = groove.stack(table[row])
+            else:
+                below = (
+                    (Slab(thickness=membrane.thickness, background=membrane_indices[row]),)
+                    if membrane is not None
+                    else ()
+                )
+                stack = groove.stack(table[row], substrate=1.0, below=below)
             solution = solve_stack(
-                groove.stack(table[row]),
+                stack,
                 wavelength=float(wavelengths[row]),
                 period=problem.period,
                 kx0=kx0,
@@ -408,6 +447,16 @@ class RcwaSolver:
             ),
             "normalization": "absolute",
             "material": material,
+            "support": (
+                "substrate of the same material"
+                if support is None
+                else "free-standing in vacuum"
+                + (
+                    f", on {membrane.material} {membrane.thickness:g} nm"
+                    if membrane is not None
+                    else ""
+                )
+            ),
             "layers": [
                 f"{layer.material} {layer.thickness:g} nm" for layer in problem.layers
             ],

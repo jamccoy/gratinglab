@@ -3,7 +3,10 @@
 **Status: slice 1 released in 0.6.0 (2026-12-20).** `ScalarSolver`
 fills `EfficiencyScan.transmission` for a relief cut into a lossless coating,
 in `src/gratinglab/solvers/_scalar_transmission.py`, with the choices recorded
-in §7. Slice 2, free-standing bars, is not started. The draft below was
+in §7. Slice 2, free-standing bars, is implemented and not yet released:
+`Problem.support`, solved by `ScalarSolver` in
+`src/gratinglab/solvers/_scalar_bars.py` and by RCWA, with its measurements
+and decisions in §9. The draft below was
 written on 2026-11-20 and answers the three open questions in issue #83 and
 records the measurements they rest on.
 The app half is magmacrunch-media/gratinglab#44, which draws transmitted
@@ -31,7 +34,7 @@ decide what scalar theory can say about it:
 | | thin | thick |
 |---|---|---|
 | **continuous relief** | slice 1: scalar, checkable against RCWA today | RCWA / C-method only |
-| **discrete bars** | slice 2: scalar, needs `Problem` work first (§6) | RCWA only (e.g. CAT gratings) |
+| **discrete bars** | slice 2: scalar and RCWA, `Problem.support` (§9) | RCWA only (e.g. CAT gratings) |
 
 ### Thin versus thick, measured: the Klein–Cook parameter
 
@@ -202,12 +205,9 @@ What these say:
   side for such a problem then wants the substrate's Fresnel reflectivity in
   place of the coating's, which the existing reflectivity models already
   supply.
-- **Slice 2 (discrete bars).** `Problem` cannot say "free-standing" today.
-  RCWA's own docstring defines a problem as ridges on a semi-infinite
-  substrate of the same material. A vacuum substrate, or a thin support
-  membrane, needs a `Problem` field. RCWA's `Stack` already has homogeneous
-  layers above and below the grating region, so the rigorous side looks like
-  wiring, not new numerics. That has not been verified.
+- **Slice 2 (discrete bars).** `Problem.support`, §9. On the rigorous side
+  it was wiring, as expected: RCWA's `Stack` takes a vacuum substrate and the
+  membrane as a homogeneous slab below the bars, with no new numerics.
 - **Thick.** No scalar code. Warn above a Q threshold, the way
   `_REDUCED_RATIO_WARN` warns, and say in the warning which solver to use.
 
@@ -252,3 +252,117 @@ the media, and the phase's own symmetry is the reflective one's.
   and its agreement gate is the threshold chosen in §7.
 - `tools/fixture.json` in the app gains transmitted rows from the same run,
   so the port is held to the package as it is for reflection.
+
+## 9. Slice 2: free-standing bars
+
+Bars of `coating` standing in vacuum, optionally on a flat membrane:
+`Problem(support=FreeStanding(membrane=Membrane(material, thickness)))`. The
+light transmitted through them leaves into vacuum, so the transmitted orders
+are on the reflected orders' axis. The scalar model is
+`solvers/_scalar_bars.py`; RCWA solves the same `Problem` exactly, which is
+what every number below is held against. `python benchmarks/scalar_bars.py`
+reproduces the three tables in about a minute.
+
+### The model
+
+Each column of the groove region holds bar material of thickness `d(t)`
+under vacuum for the rest of the depth `h`, and transmits and reflects as a
+**coherent slab**, its internal reflections included (the Airy formula; the
+module docstring has it). A gap column is vacuum. Every order is a Fourier
+coefficient of that one column transmittance, the **order-free** phase, with
+the flux factor `|cos β_m| / cos α`. A membrane multiplies each transmitted
+order by its own slab transmittance at that order's direction; its reflection,
+and multiple reflections between it and the bars, are not modelled.
+
+That is not slice 1's choice of phase, and the reason is a measurement: on
+glass bars at ±20° an order-dependent form (the geometric mean of the column
+transmittance at the incident and the exit direction) put an order at 0.057
+where RCWA has 0.312, while the order-free one gave 0.309.
+
+### Measurements, 2026-12-21
+
+Gold bars, period 200 nm, height 500 nm, duty 0.5 (HETG-like), normal
+incidence, TE, transmitted, RCWA at truncation 240 and 360 identical to five
+digits, against the scalar model:
+
+| λ | membrane | 0 | ±1 | ±2 | ±3 |
+|---|---|---|---|---|---|
+| 1.24 nm | none | 0.2580 / 0.2837 | 0.0919 / 0.0900 | 0.0043 / 0 | 0.0119 / 0.0100 |
+| 1.24 nm | 1000 nm polyimide | 0.1751 / 0.1925 | 0.0624 / 0.0610 | 0.0029 / 0 | 0.0081 / 0.0068 |
+| 2.48 nm | none | 0.2149 / 0.2509 | 0.1033 / 0.1010 | 0.0065 / 0 | 0.0127 / 0.0112 |
+| 2.48 nm | 1000 nm polyimide | 0.0420 / 0.0490 | 0.0202 / 0.0197 | 0.0013 / 0 | 0.0025 / 0.0022 |
+
+The same gold bars at 1.24 nm, tilted in plane; the walk-off is
+`h tan α` over the 100 nm bar width:
+
+| α | walk-off | 0 | +1 |
+|---|---|---|---|
+| 0° | 0 | 0.2580 / 0.2837 | 0.0919 / 0.0900 |
+| 1° | 0.09 | 0.2476 / 0.2837 | 0.0915 / 0.0899 |
+| 2° | 0.17 | 0.2174 / 0.2838 | 0.0896 / 0.0899 |
+| 3° | 0.26 | 0.1745 / 0.2839 | 0.0861 / 0.0899 |
+| 5° | 0.44 | 0.1054 / 0.2843 | 0.0756 / 0.0897 |
+| 10° | 0.88 | 0.0282 / 0.2858 | 0.0509 / 0.0891 |
+
+Glass bars, n = 1.5, 500 nm, period 10 µm, transmitted ±1 and 0, RCWA at
+truncation 90: the first orders are within 0.012 everywhere on the grid of
+three heights (500, 600, 700 nm), TE and TM, 0° and 20°, and the zero order
+is up to 0.085 high (TM, 700 nm, 20°: 0.3568 / 0.4413). At 500 nm the bars
+are a Fabry-Perot resonance (`n h / λ` = 1.5), each bar transmits fully, and
+the first orders are the closed form `4/π²` times the flux factor, which the
+slab model reproduces and a bar with two plain Fresnel faces would not
+(0.389 against RCWA's 0.405).
+
+What these say:
+
+- **The first orders are what a thin element gets right**: within 2% for
+  gold at normal incidence and 0.012 for glass. The even orders of a
+  half-duty grating, zero in scalar theory, are 0.004 to 0.007 in RCWA.
+- **The zero order is not**: 10% and 17% high for gold, up to 0.085 for
+  glass, at Q of 0.10 and 0.20, where slice 1's Q guard would stay silent.
+- **The membrane is a factor**: RCWA's ratio with and without it equals the
+  scalar one to four digits, so neglecting the multiple reflections costs
+  nothing measurable at X-ray wavelengths.
+- **Tilt is a geometric limit, not a Q one.** The bars shadow one another as
+  soon as the ray's sideways walk across their height is a fair fraction of
+  a bar: the zero order is 30% high at a walk-off of 0.17 (2°) and the first
+  order 19% high at 0.44.
+- **Opaque bars are amplitude gratings.** 500 nm of gold passes 1.1% of the
+  power at 1.24 nm, so the 1.7π phase difference between bar and gap barely
+  matters there, and the first orders still agree.
+
+### Decided, 2026-12-21
+
+1. **`Problem.support`**, unset meaning a substrate of the grating's own
+   material as before. `FreeStanding(membrane=None)` is vacuum below the
+   bars. `substrate` must then be unset and `coating` names the bars. A
+   solver that cannot model it refuses it
+   (`Capabilities.handles_free_standing`); the integral solver and the
+   C-method do, since both are one interface by construction.
+2. **The coherent slab per column**, not phase and absorption alone.
+3. **Any single-valued profile**, the column thickness being the local
+   height.
+4. **Every free-standing scalar solve warns that its zero order is the least
+   reliable result**, with the numbers above, and names the rcwa solver.
+
+Two guards were set from the measurements rather than asked about, and are
+easy to move:
+
+- **Walk-off above 0.17** of the narrowest bar or gap at mid-height warns,
+  where the first orders were last within 2%. It is judged on the incident
+  direction only.
+- **The phase-depth guard of §7 applies only where the bars are lossless**,
+  the domain it was measured on; it would otherwise fire on every opaque
+  X-ray grating, where the first orders are fine.
+
+Slice 1's Q guard applies unchanged, with `n = 1`. Roughness and
+`visibility="horizon"` are refused on free-standing bars, and RCWA refuses
+conformal layers on them, since a layer would also coat the bars' undersides
+and the gaps.
+
+### Not yet
+
+- conical mounts are solved, through the true normal components, and take
+  the unpolarized mean with a warning, but are not measured against RCWA;
+- bars of any shape but lamellar are not measured against RCWA;
+- the app half, which has neither `Problem.support` nor this model.

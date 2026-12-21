@@ -10,6 +10,22 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
+## Unreleased
+
+### Added
+
+- **Free-standing bars**: `Problem.support = FreeStanding(membrane=...)`
+  puts the bars of `coating` in vacuum, optionally on a flat `Membrane`,
+  instead of on a substrate of their own material: X-ray phase gratings and
+  HETG-style bars. RCWA solves it exactly, and the scalar solver as a thin
+  element, each column of bar a coherent slab. Its first orders were within
+  2% of RCWA on gold bars at 1.24 nm and 0.012 on glass bars at 500 nm; its
+  zero order runs high, by up to 17%, and every free-standing scalar solve
+  warns so. A tilt that walks the ray across more than 0.17 of a bar warns
+  too, since the bars then shadow one another. The integral solver and the
+  C-method refuse it. `docs/theory/scalar-transmission.md` §9 has the
+  measurements, and `benchmarks/scalar_bars.py` reproduces them.
+
 ## 0.6.1 (2026-12-21)
 
 A patch release: the C-method caps its BLAS threads and takes workers, as

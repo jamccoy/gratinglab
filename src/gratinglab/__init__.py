@@ -32,7 +32,7 @@ from typing import TYPE_CHECKING
 from . import materials
 from .illumination import Illumination, Polarization
 from .measured import MeasuredEfficiency, MeasurementProvenance
-from .problem import ConformalLayer, Problem
+from .problem import ConformalLayer, FreeStanding, Membrane, Problem
 from .profiles import Blazed, Lamellar, Sinusoidal, Trapezoidal
 from .resolution import ResolvingPower, resolving_power
 from .result import EfficiencyScan, OrderEfficiency, Provenance
@@ -80,6 +80,8 @@ __version_date__ = "2026-12-21"
 __all__ = [
     "Problem",
     "ConformalLayer",
+    "FreeStanding",
+    "Membrane",
     "Blazed",
     "Lamellar",
     "Sinusoidal",

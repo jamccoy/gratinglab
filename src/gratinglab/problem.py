@@ -13,11 +13,11 @@ from __future__ import annotations
 
 from typing import Union
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .profiles import Blazed, FromProfileData, Lamellar, Sinusoidal, Trapezoidal
 
-__all__ = ["Problem", "ConformalLayer", "AnyProfile"]
+__all__ = ["Problem", "ConformalLayer", "FreeStanding", "Membrane", "AnyProfile"]
 
 #: Profiles that can round-trip through JSON. A ``Profile`` structurally typed
 #: duck can be passed to a solver directly, but only these serialise.
@@ -47,6 +47,36 @@ class ConformalLayer(BaseModel):
 
     material: str
     thickness: float = Field(gt=0.0, description="Along the surface normal, nm")
+
+
+class Membrane(BaseModel):
+    """A flat support film under free-standing bars.
+
+    >>> Membrane(material="epics:C22H10N2O5@1.42", thickness=1000.0).thickness
+    1000.0
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    material: str
+    thickness: float = Field(gt=0.0, description="nm")
+
+
+class FreeStanding(BaseModel):
+    """Bars standing in vacuum, rather than ridges on a substrate.
+
+    The bars are ``Problem.coating``. Below the groove region there is
+    vacuum, or a flat :class:`Membrane` and then vacuum, so the light
+    transmitted through the bars leaves into vacuum
+    (``docs/theory/scalar-transmission.md`` §9).
+
+    >>> FreeStanding().membrane is None
+    True
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    membrane: Membrane | None = None
 
 
 class Problem(BaseModel):
@@ -80,6 +110,14 @@ class Problem(BaseModel):
         after it follows the one before. Empty means a bare grating. A solver
         that cannot model layers refuses a problem that has any
         (:attr:`~gratinglab.solvers.base.Capabilities.handles_layers`).
+    support
+        What is below the groove region. ``None`` (the default) is a
+        semi-infinite substrate of the grating's own material: ridges cut
+        into ``coating`` or ``substrate``. :class:`FreeStanding` is bars of
+        ``coating`` in vacuum, optionally on a :class:`Membrane`; it names no
+        substrate, so ``substrate`` must be unset. A solver that cannot model
+        it refuses
+        (:attr:`~gratinglab.solvers.base.Capabilities.handles_free_standing`).
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -91,6 +129,23 @@ class Problem(BaseModel):
     roughness: float = Field(default=0.0, ge=0.0, description="RMS roughness, nm")
     n_grooves: int | None = Field(default=None, gt=0)
     layers: tuple[ConformalLayer, ...] = ()
+    support: FreeStanding | None = None
+
+    @model_validator(mode="after")
+    def _free_standing_names_its_bars(self) -> "Problem":
+        if self.support is None:
+            return self
+        if self.substrate is not None:
+            raise ValueError(
+                "a free-standing grating has no substrate, so substrate must be "
+                "unset; name the bar material as coating, and a support film as "
+                "FreeStanding(membrane=Membrane(...))"
+            )
+        if self.coating is None:
+            raise ValueError(
+                "a free-standing grating needs its bar material as coating"
+            )
+        return self
 
     @property
     def depth(self) -> float:
