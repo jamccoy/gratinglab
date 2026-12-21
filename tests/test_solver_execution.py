@@ -1,5 +1,8 @@
 """How the rigorous solvers run: the BLAS cap, workers, and RCWA's shortcuts.
 
+The C-method, integral and RCWA solvers all take ``workers`` and
+``blas_threads``.
+
 None of this may change a number. The BLAS cap must hold inside a solve and
 be gone after it, however the solve ends; ``workers`` must give the serial
 result exactly and keep the progress contract of ``solvers/base.py`` (calls on
@@ -43,6 +46,16 @@ def library(tmp_path, monkeypatch):
 
 
 CASES = {
+    "cmethod": (
+        Problem(period=600.0, profile=Sinusoidal(depth_fraction=0.2)),
+        Illumination.classical(alpha=20.0, polarization="unpolarized"),
+        {"truncation": 12},
+    ),
+    "cmethod-tabulated": (
+        Problem(period=600.0, profile=Sinusoidal(depth_fraction=0.2), coating="metal"),
+        Illumination.offplane(graze=40.0, azimuth=25.0, polarization="unpolarized"),
+        {"truncation": 12, "conductivity": "tabulated"},
+    ),
     "integral": (
         Problem(period=600.0, profile=Blazed(blaze_angle=20.0, antiblaze_angle=70.0)),
         Illumination.classical(alpha=20.0, polarization="unpolarized"),

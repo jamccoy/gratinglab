@@ -51,6 +51,7 @@ from ...geometry import cos_beta, is_propagating, order_range, sin_beta
 from ...illumination import Illumination
 from ...problem import Problem
 from ...result import EfficiencyScan, Provenance, Transmission
+from .._execution import capped_blas, check_blas_threads, check_workers, run_rows
 from ..base import Capabilities, Progress, UnsupportedConfiguration, register
 from ._core import Harmonics, solve_finite, solve_perfect
 from ._series import profile_series
@@ -279,6 +280,8 @@ class CMethodSolver:
         *,
         truncation: int = 32,
         conductivity: Literal["perfect", "tabulated"] = "perfect",
+        workers: int = 1,
+        blas_threads: int | None = 1,
         progress: "Progress | None" = None,
     ) -> EfficiencyScan:
         """Efficiency over a wavelength scan at fixed geometry.
@@ -293,11 +296,23 @@ class CMethodSolver:
         conductivity
             ``"perfect"`` or ``"tabulated"``, as for the integral solver.
             Anything else raises :class:`UnsupportedConfiguration`.
+        workers
+            Threads that each solve whole wavelengths, as for the RCWA and
+            integral solvers (``solvers/_execution.py``). The result is
+            identical to the serial scan.
+        blas_threads
+            Cap on the BLAS pools for the length of the solve, 1 by default
+            as for the other rigorous solvers. Nearly all of the time is in
+            one ``eig`` per wavelength and polarization, and an uncapped
+            OpenBLAS on a busy machine made that up to 60x slower.
+            ``None`` leaves the pools alone.
         progress
             Per-wavelength callback under the contract in
             :class:`~gratinglab.solvers.base.Solver`.
         """
         self.capabilities.check(problem, illumination)
+        workers = check_workers(workers)
+        threads = check_blas_threads(blas_threads)
         if conductivity not in ("perfect", "tabulated"):
             raise UnsupportedConfiguration(
                 f"conductivity={conductivity!r} is not implemented: "
@@ -387,9 +402,9 @@ class CMethodSolver:
         anomalous: list[float] = []
         condition = 1.0
 
-        for row, wavelength in enumerate(wavelengths):
-            if progress is not None:
-                progress(row, len(wavelengths))
+        def solve_row(row: int, _state: None):
+            wavelength = wavelengths[row]
+            anomaly = False
             sines = sin_beta(all_orders, wavelength, problem.period, sin_alpha, sin_gamma)
             live = is_propagating(sines)
             grazing = np.abs(cos_beta(sines[live])).min()
@@ -402,9 +417,12 @@ class CMethodSolver:
                     "wavelength off it"
                 )
             if grazing < _ANOMALY_COS:
-                anomalous.append(float(wavelength))
+                anomaly = True
 
             values = np.zeros(int(live.sum()))
+            absorbed = 0.0
+            worst = 1.0
+            through: dict[int, float] = {}
             if conductivity == "perfect":
                 solutions = [
                     solve_perfect(
@@ -431,26 +449,42 @@ class CMethodSolver:
             for solution in solutions:
                 columns = np.searchsorted(all_orders[live], solution.orders)
                 values[columns] += solution.efficiencies / len(polarizations)
-                absorption[row] += solution.absorption / len(polarizations)
-                condition = max(condition, solution.condition)
+                absorbed += solution.absorption / len(polarizations)
+                worst = max(worst, solution.condition)
                 for order, value in zip(
                     solution.transmitted_orders.tolist(),
                     solution.transmitted_efficiencies,
                 ):
-                    transmitted_rows[row][order] = transmitted_rows[row].get(
+                    through[order] = through.get(
                         order, 0.0
                     ) + float(value) / len(polarizations)
             # The flux through the boundary is the power that entered the
             # material. What a lossless one carries away in orders is the
             # transmission, so absorption keeps only the remainder, which
             # for a lossless material is the truncation error.
-            absorption[row] -= sum(transmitted_rows[row].values())
+            absorbed -= sum(through.values())
+            return live, values, absorbed, through, worst, anomaly
 
+        # Nearly all the time is LAPACK (one eig per wavelength and
+        # polarization), so the BLAS cap and workers work here exactly as
+        # they do for RCWA; run_rows keeps the progress contract.
+        with capped_blas(threads):
+            rows = run_rows(
+                len(wavelengths),
+                solve_row,
+                state=lambda: None,
+                workers=workers,
+                progress=progress,
+            )
+
+        for row, (live, values, absorbed, through, worst, anomaly) in enumerate(rows):
+            if anomaly:
+                anomalous.append(float(wavelengths[row]))
+            absorption[row] = absorbed
+            transmitted_rows[row] = through
+            condition = max(condition, worst)
             efficiency[row, live] = values
             propagating[row, live] = True
-
-        if progress is not None:
-            progress(len(wavelengths), len(wavelengths))
 
         warnings: list[str] = list(material_caveats)
         if anomalous:
