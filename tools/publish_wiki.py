@@ -63,8 +63,9 @@ HOME = """# gratinglab
 
 gratinglab is a Python package for measuring the groove profiles of
 diffraction gratings from AFM scans and for computing the diffraction efficiency
-of a grating from such a profile. The AFM metrology is the part in regular use;
-the efficiency solvers are experimental.
+of a grating from such a profile. The AFM metrology is the part in regular use.
+The three rigorous solvers left experimental status in 0.3; the README's
+Status section states their known limits.
 
 These pages are published from [`docs/`]({blob}/docs) and from the metrology
 window's help pages in the repository, which is the source of truth. Edit them
@@ -74,6 +75,8 @@ there; edits made here are overwritten by the next publish.
 
 | If you want to | Read |
 |---|---|
+| Use the package from a script or notebook | **[python](python)** |
+| Look up a function, a class or a solver setting | **[api](api)** |
 | Know where the project is and what is next | **[roadmap](roadmap)** |
 | Write a solver, or file a bug about a sign | **[conventions](conventions)** (normative) |
 | See what has actually been established, with evidence | **[findings](findings)** |

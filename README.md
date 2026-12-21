@@ -66,7 +66,8 @@ parts. On the efficiency side, the scalar and integral solvers, the comparison a
 convergence harnesses and the materials layer work end to end. They are checked
 against closed-form results, published benchmark tables, energy balance and
 reciprocity. Efficiencies are absolute when a coating is named, using an optical
-constant table supplied by the user (see Install). Since 0.2.0 two more rigorous
+constant table, either supplied by the user or one of the bundled CC0 and
+EPICS2025 tables (see Install). Since 0.2.0 two more rigorous
 backends sit beside them, both written in-house: a rigorous coupled-wave analysis
 (RCWA), which also models coated gratings through conformal layers, and the
 C-method (Chandezon). Each has a tab in the efficiency window since 0.2.1.
@@ -537,6 +538,26 @@ The test suite relies on three practices in particular:
   .venv/bin/mutmut run
   ```
 
+## Documentation, contributing and support
+
+The documentation lives in [`docs/`](https://github.com/jamccoy/gratinglab/tree/master/docs)
+and is published to the [wiki](https://github.com/jamccoy/gratinglab/wiki):
+
+| If you want to | Read |
+|---|---|
+| Use the package from a script or notebook | [`docs/python.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/python.md), then [`examples/`](https://github.com/jamccoy/gratinglab/tree/master/examples) |
+| Look up a function, a class or a solver setting | [`docs/api.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/api.md) |
+| Know what a sign or an angle means | [`docs/conventions.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/conventions.md) (normative) |
+| See how each solver is checked | [`docs/validation.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/validation.md) |
+| Read what has been established, with evidence | [`docs/findings.md`](https://github.com/jamccoy/gratinglab/blob/master/docs/findings.md) |
+| Understand a method | the theory pages in [`docs/theory/`](https://github.com/jamccoy/gratinglab/tree/master/docs/theory), also under **Help** in every window |
+
+Bugs and questions go on the
+[issue tracker](https://github.com/jamccoy/gratinglab/issues), which has a template
+for each. [`CONTRIBUTING.md`](https://github.com/jamccoy/gratinglab/blob/master/CONTRIBUTING.md)
+says what makes a report actionable, how to set up a checkout and run the tests, and
+what a pull request needs.
+
 ## License, copyright and reuse
 
 gratinglab is released under the
@@ -595,10 +616,12 @@ no such question.
 
 ### What this licence does not cover
 
-**Optical constant tables.** None are distributed with the package or kept in the
-repository: the suite runs on an invented gold-sized table of its own, and its
-refractiveindex.info reader fixtures are files that site dedicates CC0. A table you
-add is governed by the terms of whoever published it, not by this licence. CXRO states
+**Optical constant tables.** Only two sets are distributed with the package: the
+seven `cc0:` tables, which refractiveindex.info dedicates to the public domain, and
+the `epics:` scattering factors, adapted from LLNL's EPICS2025 under CC BY 4.0, whose
+licence ships with them. Beyond those the suite runs on an invented gold-sized table
+of its own, and its refractiveindex.info reader fixtures are files that site
+dedicates CC0. A table you add is governed by the terms of whoever published it, not by this licence. CXRO states
 no terms at all, and a table exported from another program carries whatever that
 program's terms attach to it.
 [`SOURCES.md`](https://github.com/jamccoy/gratinglab/blob/master/src/gratinglab/materials/data/SOURCES.md)

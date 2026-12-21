@@ -24,9 +24,32 @@ entries under "Unreleased" into a section named for the new version;
   and a phase depth above π, where even a thin grating missed RCWA by 0.04
   or more. `docs/theory/scalar-transmission.md` has the design and the
   measurements.
+- **A Python API reference, `docs/api.md`**, listing every public name each
+  module exports with its signature, the first paragraph of its docstring and
+  its documented parameters. `tools/api_reference.py` writes it from the
+  source without importing the package, and `tests/test_api_reference.py`
+  fails when the page and the source disagree.
+- **Community guidelines.** `CONTRIBUTING.md` says how to report a problem,
+  where to ask for help, how to set up a checkout and run the tests, and what
+  a pull request needs; issue templates for a bug and a question go with it.
+  The README gains a section that points to each of these and to the
+  documentation pages.
+- **A draft paper for the Journal of Open Source Software**, in `paper/`,
+  with a workflow that builds its PDF. It is a draft for the authors and has
+  not been submitted.
+- **Tests for thirteen public helpers no test named**: the horizon clearance
+  behind cast shadows, `molar_mass`, `cxro_density`, `library_dirs`,
+  `from_ari_file`, `polyline_has_bends`, the pooling of scans in
+  `metrology.data.aggregation`, and the masked-scan helpers
+  `groove_spacings_px`, `nan_mean_rows`, `has_mask`, and the tip
+  correction's `format_angles`.
 
 ### Changed
 
+- **The README no longer says no optical constants ship with the package.**
+  It, `docs/references.md` and the wiki's home page now name the bundled
+  `cc0:` tables and `epics:` factors, and the wiki's home page no longer calls
+  the rigorous solvers experimental, which they have not been since 0.3.
 - **A scalar run with a lossless coating now reports R + T.** Its energy
   warning counts the transmitted orders, so a glass grating that used to
   report its summed efficiency far below unity no longer does, and its
