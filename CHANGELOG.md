@@ -10,6 +10,17 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
+## Unreleased
+
+### Added
+
+- **Four example gratings** in `examples/`: a ruled blazed grating in
+  Littrow (06), a holographic sinusoid (07), a lamellar grating with no
+  zeroth order at a quarter-wave depth (08) and a gold soft X-ray grating in
+  the off-plane Littrow mount (09). Each is also an example in the
+  gratinglab app, whose new "copy as Python" writes the same grating, and
+  `tests/test_examples.py` runs all four.
+
 ## 0.6.0 (2026-12-20)
 
 A minor release: the scalar solver computes transmitted orders, a new kind

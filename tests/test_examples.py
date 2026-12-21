@@ -22,6 +22,18 @@ EXPECTED = {
     "03_your_own_material.py": ("Glass: covers 400 to 700 nm", "index at 500 nm: 1.5220", "refused", "typical:Au at 1 nm"),
     "04_mirror_and_coating.py": ("gold needed to read as bulk", "20 nm is enough", "20 nm is not enough", "r_s ="),
     "05_parameter_sweep.py": ("blaze angle   order +1 at 2 nm", "best of these: 15.0 deg", "typical:Ni"),
+    # 06 to 08 are uncoated, and their numbers were computed independently of
+    # the package from the scalar formula of docs/theory/scalar.md. 09 uses
+    # the typical: X-ray model, so its efficiencies are left unchecked here
+    # and only the blaze wavelength, a closed form, is.
+    "06_blazed_littrow.py": ("Littrow angle for 500 nm: 17.46 deg",
+                             "order +1 peaks at 500 nm with efficiency 1.000",
+                             "2 p sin(blaze): 501 nm"),
+    "07_holographic_sinusoidal.py": ("groove depth: 139 nm", "order +0: 0.244", "order +1: 0.266"),
+    "08_lamellar.py": ("zeroth order is darkest at 635 nm: 0.0000",
+                       "order +1 there: 0.385, order -1: 0.385"),
+    "09_soft_xray_offplane.py": ("Littrow blaze wavelength for order +1: 4.92 nm",
+                                 "order +1 peaks at", "specular (order 0) there:"),
 }
 
 
