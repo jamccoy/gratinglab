@@ -237,8 +237,10 @@ the empirical basis for a map of scalar validity.
 
 ## Optical constants
 
-No optical constants ship with the package; these are the sources whose formats
-its readers are written for.
+Two sets of optical constants ship with the package, the `cc0:` tables from
+refractiveindex.info and the `epics:` scattering factors from LLNL's EPICS2025
+([`cc0-materials.md`](cc0-materials.md), [`epics-xray.md`](epics-xray.md)). The
+sources below are the others, whose formats the readers are written for.
 
 **Henke, B. L., Gullikson, E. M. & Davis, J. C.** *X-ray interactions:
 photoabsorption, scattering, transmission, and reflection at E = 50–30000 eV,
