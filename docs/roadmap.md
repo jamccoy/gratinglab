@@ -48,7 +48,7 @@ wherever both apply.
 | UV to near-IR, in-plane or conical, metallic | spectrometers, monochromators, pulse compression | integral (finite conductivity), C-method, RCWA | integral reproduces the published benchmark tables; the three rigorous solvers agree with one another to 2e-4 RMS on the TASTE grooves |
 | Dielectric, lamellar and transmission gratings | beam splitters, telecom, transmission spectroscopy | RCWA; integral for one interface into a lossless substrate | RCWA agrees with the integral solver on lamellar gratings; transmitted orders are recorded in `EfficiencyScan.transmission` |
 | Coated and multilayer gratings | EUV multilayer gratings, protected and overcoated metals | RCWA | `Problem.layers` (conformal, rounded corners) solved by the RCWA; checked against the integral solver where it can say anything, slow in metallic TM |
-| Crossed (2D), volume, radial and VLS gratings | photonic structures, imaging spectrographs | later | not started |
+| Crossed (2D), volume, radial and VLS gratings | photonic structures, imaging spectrographs | later; crossed by RCWA first | crossed: design drafted ([`theory/crossed.md`](theory/crossed.md)), not implemented; volume, radial and VLS not started |
 
 The validation logic of the first milestones generalises rather than changes.
 Nearly all published benchmark data (Moharam & Gaylord, Li, Popov/Nevière) is
