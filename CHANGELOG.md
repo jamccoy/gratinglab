@@ -10,7 +10,11 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
-## Unreleased
+## 0.6.1 (2026-12-21)
+
+A patch release: the C-method caps its BLAS threads and takes workers, as
+the other rigorous solvers do, RCWA does less redundant work, and the
+window's solves honor the BLAS cap. Efficiencies change only by rounding.
 
 ### Added
 
@@ -20,6 +24,31 @@ entries under "Unreleased" into a section named for the new version;
   the off-plane Littrow mount (09). Each is also an example in the
   gratinglab app, whose new "copy as Python" writes the same grating, and
   `tests/test_examples.py` runs all four.
+- **The C-method takes `workers` and `blas_threads`**, defaults 1 and 1,
+  as the RCWA and integral solvers do. It never capped its BLAS pools, and
+  nearly all its time is one `eig` per wavelength and polarization, so on a
+  busy machine OpenBLAS's thread-per-core default made it 60 to 90 times
+  slower: a 41-wavelength blazed scan at truncation 32 took 88 s to 128 s on
+  a 4-core machine running the test suite, against 1.4 s capped. The result
+  equals an uncapped run up to BLAS rounding (1.6e-14 on that scan), and is
+  the same for any `workers`. The window's C-method tab now uses several
+  cores.
+
+### Changed
+
+- **RCWA forms fewer dense products** in its layer and star S-matrices:
+  four of nine in `_layer_s` and two of ten in `_star` go. A 21-wavelength
+  metal blazed scan went from 12.52 s to 12.01 s; efficiencies move by at
+  most 1.9e-13.
+
+### Fixed
+
+- **The window's solves ran on every BLAS thread.** The solvers' cap does
+  not take when it is set from a thread other than the main one, and the
+  window solves on a worker thread, so its RCWA, integral and C-method scans
+  ran uncapped, slower on a busy machine and different in the last bits from
+  a direct solve. The window now holds the cap from its main thread while it
+  is open.
 
 ## 0.6.0 (2026-12-20)
 
