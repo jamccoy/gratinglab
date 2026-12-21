@@ -10,7 +10,11 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
-## Unreleased
+## 0.6.0 (2026-12-20)
+
+A minor release: the scalar solver computes transmitted orders, a new kind
+of result for it, and a scalar run into a lossless coating now reports
+R + T. Its reflected orders are unchanged.
 
 ### Added
 

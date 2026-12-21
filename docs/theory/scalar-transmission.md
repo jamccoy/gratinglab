@@ -1,6 +1,6 @@
 # Scalar transmission: the design (#83)
 
-**Status: slice 1 implemented, unreleased (2026-12-20).** `ScalarSolver`
+**Status: slice 1 released in 0.6.0 (2026-12-20).** `ScalarSolver`
 fills `EfficiencyScan.transmission` for a relief cut into a lossless coating,
 in `src/gratinglab/solvers/_scalar_transmission.py`, with the choices recorded
 in §7. Slice 2, free-standing bars, is not started. The draft below was

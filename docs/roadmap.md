@@ -69,7 +69,7 @@ bench.
 | Illumination: direction cosines, three mount constructors | done |
 | Profiles: 4 representations for 4 methods, undercut support | done. `Trapezoidal` added for the shape an etched grating actually has: a sidewall angle and a corner radius, reducing to `Lamellar` exactly when vertical and sharp. `Lamellar` is untouched, being the idealisation the benchmark tables are computed for |
 | `Problem`, `Solver` protocol, registry | done |
-| **Scalar solver** ([theory](theory/scalar.md)) | done, validated. M19 added the reduced-wavelength validity guard, cast-shadow visibility (`visibility="horizon"`, opt-in, sub-cell boundaries) and the cost of the s/p degeneracy. Transmitted orders into a lossless coating, unreleased (#83, [design](theory/scalar-transmission.md)) |
+| **Scalar solver** ([theory](theory/scalar.md)) | done, validated. M19 added the reduced-wavelength validity guard, cast-shadow visibility (`visibility="horizon"`, opt-in, sub-cell boundaries) and the cost of the s/p degeneracy. Transmitted orders into a lossless coating since 0.6.0 (#83, [design](theory/scalar-transmission.md)) |
 | Efficiency-table importer (external codes) | done |
 | `.ggp` boundary profiles | done, now as a single implementation |
 | **Groove metrology** ([theory](theory/metrology.md)): AFM scans, blaze angles, boundary profiles | done, absorbed at M17 |
