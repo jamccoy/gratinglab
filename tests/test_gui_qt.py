@@ -2403,6 +2403,32 @@ def test_exit_restores_collection_even_with_a_window_still_open(qtbot, win):
         gc.disable()
 
 
+class TestBlasCap:
+    """The window holds the solvers' BLAS cap from the main thread.
+
+    A cap entered on the runner's thread does not take, so without this the
+    window's scans ran on every BLAS thread and differed in the last bits
+    from a direct solve.
+    """
+
+    def test_the_cap_is_held_while_the_window_is_open(self, qtbot):
+        from threadpoolctl import threadpool_info
+
+        from gratinglab.gui.qt.main_window import MainWindow
+        from gratinglab.solvers import _execution
+
+        before = _execution._depth
+        window = MainWindow()
+        qtbot.addWidget(window)
+        assert _execution._depth == before + 1
+        blas = [i["num_threads"] for i in threadpool_info() if i["user_api"] == "blas"]
+        assert all(n == 1 for n in blas)
+        window.close()
+        assert _execution._depth == before
+        window.close()  # a second close does not release it twice
+        assert _execution._depth == before
+
+
 class TestScanWorkers:
     """The window solves a scan's wavelengths on several threads.
 
@@ -2413,7 +2439,7 @@ class TestScanWorkers:
     def test_solvers_that_take_workers_are_given_them(self):
         from gratinglab.gui.qt import worker
 
-        for method in ("integral", "rcwa"):
+        for method in ("integral", "rcwa", "cmethod"):
             options = worker._with_workers(method, {"boundary_points": 64})
             assert options["workers"] == worker._SCAN_WORKERS
             assert options["boundary_points"] == 64
@@ -2421,8 +2447,7 @@ class TestScanWorkers:
     def test_solvers_without_it_are_not_sent_it(self):
         from gratinglab.gui.qt import worker
 
-        for method in ("scalar", "cmethod"):
-            assert "workers" not in worker._with_workers(method, {})
+        assert "workers" not in worker._with_workers("scalar", {})
 
     def test_a_workers_already_given_is_kept(self):
         from gratinglab.gui.qt import worker

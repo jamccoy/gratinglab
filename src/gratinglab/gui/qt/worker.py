@@ -86,7 +86,7 @@ def _with_workers(method: str, options: dict) -> dict:
 
     A ``workers`` already present is kept. The solver's own signature is what
     decides, so a solver that gains the option later is covered without an
-    edit here, and one without it (scalar, the C-method) is never sent a
+    edit here, and one without it (scalar) is never sent a
     keyword it would refuse.
     """
     from ...solvers.base import get_solver

@@ -25,6 +25,7 @@ slow solver to justify concurrent workers per tab.
 
 from __future__ import annotations
 
+from contextlib import ExitStack
 from functools import partial
 
 from endstation.qt.jobs import JobRunner
@@ -136,6 +137,17 @@ class MainWindow(QMainWindow):
         self._runner = JobRunner(
             self, stack_size=_WORKER_STACK_BYTES, describe=describe_failure
         )
+        # The solvers cap BLAS at one thread for each solve, but a cap set
+        # from a thread other than the main one does not take, and the
+        # runner's thread is such a thread: the window's scans ran on every
+        # OpenBLAS thread and differed in the last bits from a direct solve.
+        # A cap held from here, on the main thread, reaches the runner's
+        # thread; the solvers' own caps nest inside it and leave it in place.
+        # Released in `closeEvent`.
+        from ...solvers._execution import capped_blas
+
+        self._blas_cap = ExitStack()
+        self._blas_cap.enter_context(capped_blas(1))
 
         # Coalesces a burst of keystrokes into one redraw. Restartable and
         # single-shot, parented to the window so it dies with it -- a bare
@@ -696,4 +708,5 @@ class MainWindow(QMainWindow):
         self._redraw_timer.stop()  # a redraw firing into a closing window
         self._runner.cancel()
         self._runner.wait(5000)
+        self._blas_cap.close()  # idempotent, so a second close is harmless
         super().closeEvent(event)
