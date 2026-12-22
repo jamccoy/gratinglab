@@ -56,6 +56,15 @@ class TestTheGratingScript:
         assert got["illumination"] == parsed.illumination
         assert np.array_equal(got["wavelengths"], parsed.wavelengths)
 
+    def test_free_standing_bars_on_a_membrane_come_back(self):
+        parsed = build(FormState(coating="typical:Au", support="Free-standing",
+                                 membrane="typical:Si 100", wavelength_count="3"))
+        script = efficiency_script(parsed, ["scalar"], {"scalar": default_options("scalar", parsed)})
+        assert "FreeStanding" in script and "Membrane" in script
+        got = run(script)
+        assert got["problem"] == parsed.problem
+        assert got["scan"].transmission is not None
+
     def test_defaults_are_left_out_and_the_problem_is_spread_over_lines(self):
         script = efficiency_script(build(FORM))
         assert "n_grooves" not in script and "substrate" not in script and "layers" not in script

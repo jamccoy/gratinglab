@@ -31,7 +31,7 @@ from PySide6.QtWidgets import (
 
 from . import recent
 from .stack_editor import StackEditor, Swatch
-from ..state import ANGLE_LABELS, MOUNTS, PROFILE_FIELDS, PROFILE_KINDS, FormState
+from ..state import ANGLE_LABELS, MOUNTS, PROFILE_FIELDS, PROFILE_KINDS, SUPPORTS, FormState
 
 __all__ = ["GeometryPanel", "SECTIONS"]
 
@@ -82,6 +82,7 @@ class GeometryPanel(QWidget):
         self._build()
         self._on_mount_change()
         self._on_profile_change()
+        self._on_support_change()
         self._check_fields_match_formstate()
 
     def _build(self) -> None:
@@ -200,12 +201,33 @@ class GeometryPanel(QWidget):
         coating.editTextChanged.connect(
             lambda text: self._base_swatch.show_material("" if text == "(none)" else text)
         )
-        base_label = QLabel(self._base_label)
+        base_label = self._base_caption = QLabel(self._base_label)
         base_label.setToolTip("The material beneath any layers: what the grooves are cut into.")
         base_row.addWidget(self._base_swatch)
         base_row.addWidget(base_label)
         base_row.addWidget(coating, 1)
         surface_form.addRow(base)
+
+        # What is below the grooves. Only the efficiency window offers it: a
+        # mirror in the coatings window always sits on its substrate, and a
+        # hidden field keeps its default, so read_form is still whole there.
+        self._surface_form = surface_form
+        support = combo(surface_form, "Support", "support", SUPPORTS, self._on_support_change)
+        support.setToolTip(
+            "Substrate: the grooves are cut into the Grating material, which "
+            "carries on below them.\nFree-standing: the Grating material is "
+            "bars standing in vacuum, as an X-ray transmission grating's are, "
+            "on an optional flat membrane. The RCWA and Scalar tabs model "
+            "it; the transmitted orders leave into vacuum."
+        )
+        membrane = entry(surface_form, "Membrane", "membrane")
+        membrane.setPlaceholderText("none, or e.g. epics:Si3N4 100")
+        membrane.setToolTip(
+            "A flat film under the bars: a material and its thickness in nm, "
+            "as a layer is written. Empty for bars on nothing."
+        )
+        if "grating" not in self._sections:
+            surface_form.setRowVisible(support, False)
 
         entry(surface_form, "Roughness σ (nm)", "roughness")
 
@@ -344,6 +366,13 @@ class GeometryPanel(QWidget):
         from_file = "profile_path" in needed
         self._load_button.setVisible(from_file)
         self._path_label.setVisible(from_file)
+
+    def _on_support_change(self) -> None:
+        """Show the Membrane row only for free-standing bars, and call the
+        Grating material what it then is."""
+        free = self._fields["support"].currentText() == "Free-standing"
+        self._surface_form.setRowVisible(self._fields["membrane"], free)
+        self._base_caption.setText("Bars" if free else self._base_label)
 
     def _on_mount_change(self) -> None:
         """Relabel the two angle fields; the mount decides what they mean."""

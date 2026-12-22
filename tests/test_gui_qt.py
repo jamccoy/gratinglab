@@ -660,6 +660,69 @@ class TestTheLayersField:
         assert "staircase" in tab._profile_note.text()
 
 
+class TestTheSupportField:
+    """Support and Membrane on the geometry panel: RCWA and Scalar solve
+    free-standing bars, and the others refuse on the Support field."""
+
+    FORM = dict(
+        profile_kind="Lamellar", period="200", depth_fraction="2.5", coating="Au",
+        mount="Classical", alpha="0",
+        wavelength_start="1.2", wavelength_stop="1.3", wavelength_count="2",
+    )
+
+    set_geometry = TestTheLayersField.set_geometry
+
+    def test_the_membrane_row_shows_only_for_free_standing_bars(self, win):
+        panel = win.geometry
+        assert not panel._surface_form.isRowVisible(panel._fields["membrane"])
+        self.set_geometry(win, {"support": "Free-standing"})
+        assert panel._surface_form.isRowVisible(panel._fields["membrane"])
+        assert panel._base_caption.text() == "Bars"
+        self.set_geometry(win, {"support": "Substrate"})
+        assert panel._base_caption.text() == "Grating"
+
+    def test_the_coatings_window_offers_no_support(self, qtbot):
+        from gratinglab.gui.qt.geometry_panel import GeometryPanel
+
+        panel = GeometryPanel(sections=("surface", "scan"), base_label="Substrate")
+        qtbot.addWidget(panel)
+        assert not panel._surface_form.isRowVisible(panel._fields["support"])
+        assert build(panel.read_form()).problem.support is None
+
+    @pytest.mark.parametrize("name", ["integral", "cmethod"])
+    def test_a_solver_without_it_refuses_on_the_field(self, win, name):
+        self.set_geometry(win, {**self.FORM, "support": "Free-standing"})
+        before = win.tabs[name]._scan
+        win.solve(name)
+        shown = win.tabs[name]._provenance.toPlainText()
+        assert "support" in shown and "cannot model free-standing bars" in shown
+        assert win.tabs[name]._scan is before
+
+    def test_layers_on_bars_are_refused_on_the_layers_field(self, win):
+        self.set_geometry(win, {**self.FORM, "support": "Free-standing", "layers": "Au 2"})
+        before = win.tabs["rcwa"]._scan
+        win.solve("rcwa")
+        assert "layers on free-standing bars" in win.tabs["rcwa"]._provenance.toPlainText()
+        assert win.tabs["rcwa"]._scan is before
+
+    def test_the_scalar_tab_solves_them_as_a_direct_solve_would(self, qtbot, win):
+        from gratinglab.gui.scalar_options import ScalarOptionsState
+        from gratinglab.gui.scalar_options import build_options as build_scalar_options
+        from gratinglab.solvers import scalar
+
+        form = {**self.FORM, "support": "Free-standing", "membrane": "typical:Si 100"}
+        self.set_geometry(win, form)
+        resolve(qtbot, win, "scalar")
+        parsed = build(FormState(**form))
+        options = build_scalar_options(
+            parsed.problem, parsed.illumination, parsed.wavelengths, ScalarOptionsState()
+        )
+        expected = scalar.solve(parsed.problem, parsed.illumination, parsed.wavelengths, **options)
+        got = win.tabs["scalar"]._scan
+        assert np.array_equal(got.transmission.efficiency, expected.transmission.efficiency)
+        assert "typical:Si 100 nm" in got.provenance.notes["support"]
+
+
 class TestBehaviour:
     def test_solves_on_construction(self, win):
         """Opening the app shows something, not an empty window."""

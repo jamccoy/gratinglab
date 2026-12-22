@@ -86,8 +86,9 @@ _TAB_FACTORIES = {"scalar": ScalarTab, "integral": IntegralTab, "rcwa": RcwaTab}
 _TAB_FACTORIES["cmethod"] = CMethodTab
 
 
-def _refuse_layers_unless_handled(name: str, problem) -> None:
-    """Put a solver's refusal of layers on the Layers field, not the worker.
+def _refuse_unless_handled(name: str, problem) -> None:
+    """Put a solver's refusal of layers or free-standing bars on the field
+    that asked for them, not on the worker.
 
     ``Capabilities.check`` would refuse the same problem inside the solve, but
     as an exception from the worker thread naming no field. Asked here, it
@@ -96,12 +97,28 @@ def _refuse_layers_unless_handled(name: str, problem) -> None:
     from ...solvers import get_solver
     from ..docs import short_title
 
-    if problem.layers and not get_solver(name).capabilities.handles_layers:
-        raise FormErrors((FieldError(
+    capabilities = get_solver(name).capabilities
+    errors = []
+    if problem.layers and problem.support is not None:
+        errors.append(FieldError(
+            "layers",
+            "no solver models conformal layers on free-standing bars; clear "
+            "Layers, or set Support back to Substrate",
+        ))
+    elif problem.layers and not capabilities.handles_layers:
+        errors.append(FieldError(
             "layers",
             f"the {short_title(name)} solver cannot model conformal layers; "
             "the RCWA tab can. Clear Layers to solve the bare grating here.",
-        ),))
+        ))
+    if problem.support is not None and not capabilities.handles_free_standing:
+        errors.append(FieldError(
+            "support",
+            f"the {short_title(name)} solver cannot model free-standing bars; "
+            "the RCWA and Scalar tabs can.",
+        ))
+    if errors:
+        raise FormErrors(tuple(errors))
 
 
 class MainWindow(QMainWindow):
@@ -512,7 +529,7 @@ class MainWindow(QMainWindow):
 
         try:
             geometry = build(self.geometry.read_form())
-            _refuse_layers_unless_handled(name, geometry.problem)
+            _refuse_unless_handled(name, geometry.problem)
             options = tab.build_options(
                 geometry.problem, geometry.illumination, geometry.wavelengths
             )
@@ -538,7 +555,8 @@ class MainWindow(QMainWindow):
 
         Validated here, as a single solve is: a geometry error stops the
         whole comparison and lands on the Compare tab's panel. A solver whose
-        *own* tab rejects its settings, or that cannot model the layers, is
+        *own* tab rejects its settings, or that cannot model the layers or
+        free-standing bars, is
         different. That is one solver declining, so it is named among the
         refusals with the reason, its tab shows the error on the field, and
         the others still run. A refusal only the solver itself can detect
@@ -566,7 +584,7 @@ class MainWindow(QMainWindow):
         refused: dict[str, str] = {}
         for name in names:
             try:
-                _refuse_layers_unless_handled(name, geometry.problem)
+                _refuse_unless_handled(name, geometry.problem)
                 options[name] = self.tabs[name].build_options(
                     geometry.problem, geometry.illumination, geometry.wavelengths
                 )

@@ -10,6 +10,17 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
+## Unreleased
+
+### Added
+
+- **Free-standing bars in the window.** The Surface group has a Support
+  selector, Substrate or Free-standing, and a Membrane field for a film under
+  the bars, written as a layer is (`epics:Si3N4 100`). The geometry drawing
+  leaves the gaps between free-standing bars open, "Copy as Python" writes
+  the support out, and the Integral and C-method tabs refuse it on the
+  Support field rather than from the solve.
+
 ## 0.6.3 (2026-12-22)
 
 A patch release: asymmetric free-standing bars, in the scalar solver, blaze

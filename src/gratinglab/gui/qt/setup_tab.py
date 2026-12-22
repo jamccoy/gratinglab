@@ -195,6 +195,20 @@ alongside it in the **Roughness** selector on the Scalar tab; the two differ by
 about 1% near the critical angle, reverse order well below it, and converge far
 above it.
 
+## Free-standing bars
+
+**Support** in the Surface group says what is below the grooves. On
+**Substrate** (default) they are cut into the Grating material, which carries
+on below them. On **Free-standing** the Grating material, now labeled
+**Bars**, stands in vacuum, as an X-ray transmission grating's bars do, and
+**Membrane** can put a flat film under them: a material and a thickness in
+nm, written as a layer is. The transmitted orders then leave into vacuum.
+
+The RCWA and Scalar tabs solve it; the Integral and C-method tabs refuse it.
+Scalar's zero order is its least reliable result, up to 17% high against
+RCWA on bars with vertical walls, and its provenance panel says so on every
+free-standing solve. `docs/theory/scalar-transmission.md` section 9 has the measurements.
+
 ## Reflectivity across the groove
 
 The **Reflectivity** selector on the Scalar tab chooses how much of the groove

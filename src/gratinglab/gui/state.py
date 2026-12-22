@@ -28,7 +28,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from ..illumination import Illumination
-from ..problem import ConformalLayer, Problem
+from ..problem import ConformalLayer, FreeStanding, Membrane, Problem
 from ..profiles import Blazed, Lamellar, Sinusoidal
 
 __all__ = [
@@ -39,6 +39,7 @@ __all__ = [
     "PROFILE_KINDS",
     "PROFILE_FIELDS",
     "MOUNTS",
+    "SUPPORTS",
     "ANGLE_LABELS",
     "build",
     "validate",
@@ -63,6 +64,10 @@ PROFILE_FIELDS: dict[str, frozenset[str]] = {
 
 #: Selectable mounts.
 MOUNTS = ("Classical", "Conical", "Off-plane")
+
+#: What is below the grooves (``Problem.support``): the grating's own
+#: material, or nothing, so the grating is bars standing in vacuum.
+SUPPORTS = ("Substrate", "Free-standing")
 
 #: What the two angle fields *mean* in each mount. The form always carries two
 #: angles; only their interpretation changes, so the UI relabels rather than
@@ -133,6 +138,14 @@ class FormState:
     #: A `Problem` field, so it lives beside the coating; only a solver that
     #: declares `handles_layers` will take a problem that has any.
     layers: str = ""
+    #: One of :data:`SUPPORTS`. "Free-standing" makes the Grating material
+    #: bars in vacuum (``Problem.support``), so it needs one, and only a
+    #: solver that declares `handles_free_standing` takes the problem.
+    support: str = "Substrate"
+    #: A flat film under free-standing bars, written ``"epics:Si3N4 100"``: a
+    #: material and a thickness in nm, as a layer is. Empty means none. Read
+    #: only when ``support`` is "Free-standing".
+    membrane: str = ""
 
     def with_field(self, name: str, value: Any) -> "FormState":
         """Return a copy with one field changed."""
@@ -359,6 +372,7 @@ def build(form: FormState) -> Parsed:
             errors.append(FieldError("coating", str(refused)))
 
     layers = _build_layers(form.layers, errors)
+    support = _build_support(form, coating, errors)
 
     if errors:
         raise FormErrors(tuple(errors))
@@ -373,10 +387,46 @@ def build(form: FormState) -> Parsed:
         coating=coating,
         roughness=roughness,
         layers=layers,
+        support=support,
     )
     wavelengths = np.linspace(start, stop, int(count))
 
     return Parsed(problem=problem, illumination=illumination, wavelengths=wavelengths)
+
+
+def _build_support(
+    form: FormState, coating: str | None, errors: list[FieldError]
+) -> FreeStanding | None:
+    """``Problem.support`` from the Support and Membrane fields.
+
+    Free-standing bars need their material named, so an empty coating is
+    reported on the coating field here rather than by `Problem`'s own
+    validator, which would raise past the form. The membrane is parsed as
+    one layer entry, by the same rules and with the same messages.
+    """
+    if form.support not in SUPPORTS:
+        errors.append(FieldError("support", f"must be one of {', '.join(SUPPORTS)}"))
+        return None
+    if form.support == "Substrate":
+        return None
+    if coating is None:
+        errors.append(FieldError(
+            "coating", "free-standing bars need a material: name the bars here"
+        ))
+    text = form.membrane.strip()
+    if not text:
+        return FreeStanding()
+    if "," in text:
+        errors.append(FieldError("membrane", "one material and a thickness, e.g. 'epics:Si3N4 100'"))
+        return None
+    found: list[FieldError] = []
+    parsed = _build_layers(text, found)
+    if found:
+        message = found[0].message.replace("layer 1", "the membrane", 1)
+        errors.append(FieldError("membrane", message))
+        return None
+    (layer,) = parsed
+    return FreeStanding(membrane=Membrane(material=layer.material, thickness=layer.thickness))
 
 
 def _build_layers(text: str, errors: list[FieldError]) -> tuple[ConformalLayer, ...]:

@@ -592,7 +592,12 @@ def build(
     t = np.linspace(-periods, 0.0, _SURFACE_POINTS)
     surface_x = x_nm(t, period)
     surface_y = np.asarray(problem.height_nm(t), dtype=np.float64)
-    floor = float(surface_y.min()) - 0.35 * period
+    # Ridges on a substrate stand on a body of their own material; free-
+    # standing bars (`Problem.support`) stand on nothing, so the fill stops
+    # at their feet and the gaps between them stay open.
+    floor = float(surface_y.min())
+    if problem.support is None:
+        floor -= 0.35 * period
     paths.append(
         Polyline(surface_x, surface_y, "surface", fill_to=floor, label="grating")
     )

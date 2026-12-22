@@ -36,9 +36,13 @@ CHANGED = FormState(
     wavelength_start="2",
     wavelength_stop="6",
     wavelength_count="40",
-    coating="",
+    # A model name, which no library lists, so the editable combo carries it
+    # as typed; and needed, because free-standing bars must name a material.
+    coating="typical:Au",
     roughness="0.5",
     layers="",
+    support="Free-standing",
+    membrane="typical:Si 100",
 )
 
 

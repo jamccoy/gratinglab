@@ -107,6 +107,10 @@ def efficiency_script(
         lines.append("")
     if problem.layers:
         names.add("ConformalLayer")
+    if problem.support is not None:
+        names.add("FreeStanding")
+        if problem.support.membrane is not None:
+            names.add("Membrane")
 
     body = [
         f"problem = {problem_source}",

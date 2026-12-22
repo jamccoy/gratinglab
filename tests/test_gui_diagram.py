@@ -413,6 +413,23 @@ class TestDiagramShape:
         assert len(tips) == sum(1 for m in d.orders if m.propagating)
 
 
+class TestFreeStandingBars:
+    def test_the_bars_stand_on_nothing(self):
+        """A substrate is drawn beneath ridges; free-standing bars get none,
+        so the gaps between them stay open."""
+        from gratinglab.problem import FreeStanding
+
+        ridges = Problem(period=200.0, profile=Lamellar(depth_fraction=2.5), coating="Au")
+        bars = ridges.model_copy(update={"support": FreeStanding()})
+        light = Illumination(alpha_deg=0.0, gamma_deg=90.0)
+        fill = {
+            name: next(p for p in build(p_, light, 1.24).paths if p.tag == "surface").fill_to
+            for name, p_ in (("ridges", ridges), ("bars", bars))
+        }
+        assert fill["bars"] == pytest.approx(0.0)
+        assert fill["ridges"] < -0.3 * 200.0
+
+
 class TestPurity:
     def test_imports_no_toolkit_and_no_plotting(self):
         """A diagram module is the single most tempting place to reach for

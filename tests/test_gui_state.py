@@ -330,3 +330,56 @@ class TestLayers:
         with pytest.raises(FormErrors) as caught:
             build(FormState(period="-1", layers="Au"))
         assert {e.field for e in caught.value.errors} >= {"period", "layers"}
+
+
+class TestSupport:
+    """Support and Membrane, into ``Problem.support``: free-standing bars of
+    the Grating material, on an optional flat film."""
+
+    def test_the_default_is_a_substrate(self):
+        assert build(FormState()).problem.support is None
+
+    def test_free_standing_with_no_membrane(self):
+        from gratinglab.problem import FreeStanding
+
+        problem = build(FormState(coating="Au", support="Free-standing")).problem
+        assert problem.support == FreeStanding()
+
+    def test_a_membrane_is_a_material_and_a_thickness(self):
+        from gratinglab.problem import FreeStanding, Membrane
+
+        form = FormState(coating="Au", support="Free-standing", membrane=" Au  50 ")
+        assert build(form).problem.support == FreeStanding(
+            membrane=Membrane(material="Au", thickness=50.0)
+        )
+
+    def test_a_membrane_is_ignored_on_a_substrate(self):
+        """The row is hidden then, so what it holds must not reach the problem."""
+        assert build(FormState(coating="Au", membrane="Au 50")).problem.support is None
+
+    def test_bars_need_a_material_on_the_coating_field(self):
+        with pytest.raises(FormErrors) as caught:
+            build(FormState(support="Free-standing"))
+        (error,) = caught.value.errors
+        assert error.field == "coating" and "bars" in error.message
+
+    @pytest.mark.parametrize(
+        ("membrane", "says"),
+        [
+            ("Au", "should be a material and a thickness"),
+            ("Au -1", "must be positive"),
+            ("Unobtainium 5", "'Unobtainium'"),
+            ("Au 5, Au 6", "one material"),
+        ],
+    )
+    def test_a_bad_membrane_is_named_on_its_field(self, membrane, says):
+        with pytest.raises(FormErrors) as caught:
+            build(FormState(coating="Au", support="Free-standing", membrane=membrane))
+        (error,) = caught.value.errors
+        assert error.field == "membrane" and says in error.message
+        assert "layer 1" not in error.message
+
+    def test_an_unknown_support_is_refused(self):
+        with pytest.raises(FormErrors) as caught:
+            build(FormState(support="Floating"))
+        assert [e.field for e in caught.value.errors] == ["support"]
