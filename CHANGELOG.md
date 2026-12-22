@@ -10,6 +10,17 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
+## Unreleased
+
+### Fixed
+
+- **Asymmetric free-standing bars blazed into the mirror order** in the
+  scalar solver: a sawtooth of glass bars put 0.92 into +1 where RCWA puts
+  0.88 into −1. The bars' Fourier kernel had the reflective path's sign.
+  Symmetric bars, lamellar included, are unchanged.
+  `docs/theory/scalar-transmission.md` §9 now also measures conical mounts
+  and sloped bars against RCWA.
+
 ## 0.6.2 (2026-12-21)
 
 Free-standing bars: a grating's bars can stand in vacuum, optionally on a

@@ -138,7 +138,13 @@ def solve_bars(
     floor = float(height.min())
     thickness = height - floor
     depth = float(height.max() - floor)
-    kernel = np.exp(-2j * np.pi * orders[:, None] * t[None, :])
+    # exp(+2 pi i m t), not the reflective path's exp(-2 pi i m t). The
+    # profile's t runs along -x (docs/conventions.md section 3), and the
+    # column transmittance below carries its physical phase, exp(+i k n d)
+    # under exp(-i omega t), rather than the conjugated phase the reflective
+    # path pairs with its kernel. With the other sign a sawtooth's blaze
+    # lands in the mirror order, which RCWA shows (section 9).
+    kernel = np.exp(2j * np.pi * orders[:, None] * t[None, :])
     q0 = sin_gamma * cos_alpha
 
     reflected = np.zeros((len(wavelengths), len(orders)))

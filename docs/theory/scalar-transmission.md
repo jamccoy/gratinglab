@@ -360,9 +360,63 @@ Slice 1's Q guard applies unchanged, with `n = 1`. Roughness and
 conformal layers on them, since a layer would also coat the bars' undersides
 and the gaps.
 
+### Conical mounts and other shapes, 2026-12-22
+
+A second sweep, RCWA at two settings of truncation (and of slices, for the
+sloped shapes) that agree to 2e-4 or better on every row but the glass
+sawtooth's 1.6e-3.
+
+**Conical mounts**, normal in plane (α = 0), the lamellar bars above:
+
+| γ | gold 1.24 nm, ±1 | gold, 0 | glass 500 nm h 600, ±1 unpolarized | glass, 0 |
+|---|---|---|---|---|
+| 90° | 0.0919 / 0.0899 | 0.2580 / 0.2837 | 0.3435 / 0.3434 | 0.0701 / 0.0839 |
+| 75° | 0.0900 / 0.0879 | 0.2609 / 0.2879 | 0.3300 / 0.3302 | 0.0905 / 0.1115 |
+| 60° | 0.0891 / 0.0868 | 0.2594 / 0.2885 | 0.2867 / 0.2873 | 0.1880 / 0.2211 |
+| 45° | 0.1015 / 0.0990 | 0.2284 / 0.2567 | 0.2013 / 0.2009 | 0.4235 / 0.4736 |
+| 30° | 0.1051 / 0.1020 | 0.2105 / 0.2484 | 0.0686 / 0.0692 | 0.7684 / 0.8193 |
+
+The first orders hold as well off-plane as in plane: within 3% for gold and
+0.001 for glass, unpolarized. The zero order runs high by the same 10 to
+18%. Gold's TE and TM differ in the fourth digit, so the unpolarized mean
+loses nothing at X-ray wavelengths; glass's differ by up to 0.012 from the
+mean at γ 45°, which the conical warning is there for. Adding an in-plane
+tilt of 1° or 2° behaves as in plane, and the walk-off guard still fires at
+2°.
+
+**Other shapes**, normal incidence, TE, height 500 nm (gold) and 600 nm
+(glass), all orders −2 to 2 shown only where they matter:
+
+| bars | ±1 | 0 | ±2 |
+|---|---|---|---|
+| gold sinusoid | 0.0586 / 0.0604 | 0.0469 / 0.0468 | 0.0435 / 0.0449 |
+| gold triangle | 0.0489 / 0.0502 | 0.0265 / 0.0265 | 0.0354 / 0.0358 |
+| glass sinusoid | 0.3122 / 0.3111 | 0.0786 / 0.0793 | 0.0964 / 0.0962 |
+| glass triangle | 0.2648 / 0.2642 | 0.2347 / 0.2352 | 0.0735 / 0.0735 |
+
+| sawtooth (vertical wall) | blaze order | the others |
+|---|---|---|
+| gold, +1 | 0.1347 / 0.1498 | −1 0.0120 / 0.0063, 0 0.0352 / 0.0265 |
+| glass, 1000 nm, −1 | 0.8779 / 0.9204 | each under 0.001 |
+| glass, 500 nm, −1 | 0.3569 / 0.3670 | 0 0.3883 / 0.3779 |
+
+What these say:
+
+- **Sloped walls are where a thin element is best**: sinusoids and
+  triangles agree in every order, the zero order included, to 3% for gold
+  and 0.001 for glass. The zero order's trouble above is a property of
+  vertical walls, not of free-standing bars.
+- **A vertical wall costs 5 to 11% in the blaze order**, the same kind of
+  error the lamellar zero order shows.
+- **The first run of this sweep found the sawtooth's blaze in the mirror
+  order.** The bars' kernel had the reflective path's sign, which pairs with
+  a conjugated phase; with the physical phase of the column it has to be
+  `exp(+2πimt)`, because `t` runs along −x (`docs/conventions.md` §3).
+  Every symmetric shape hides that, so the lamellar numbers above did not
+  move with the fix, and a sawtooth test now holds it.
+
 ### Not yet
 
-- conical mounts are solved, through the true normal components, and take
-  the unpolarized mean with a warning, but are not measured against RCWA;
-- bars of any shape but lamellar are not measured against RCWA;
+- the zero-order warning is still raised for every shape, as decided, though
+  sloped walls measured no worse than the first orders;
 - the app half, which has neither `Problem.support` nor this model.

@@ -19,12 +19,14 @@ import numpy as np
 import pytest
 
 from gratinglab import (
+    Blazed,
     ConformalLayer,
     FreeStanding,
     Illumination,
     Lamellar,
     Membrane,
     Problem,
+    Sinusoidal,
     get_solver,
 )
 from gratinglab.solvers.base import UnsupportedConfiguration
@@ -55,6 +57,10 @@ def bars(coating, period, height, duty=0.5, membrane=None):
         coating=coating,
         support=FreeStanding(membrane=membrane),
     )
+
+
+def shaped(coating, period, profile):
+    return Problem(period=period, profile=profile, coating=coating, support=FreeStanding())
 
 
 def gold(membrane=None):
@@ -184,6 +190,40 @@ class TestScalarAgainstRcwa:
                 solve(gold(membrane)).transmission.order(1)[0] / solve(gold()).transmission.order(1)[0]
             )
         assert ratios[0] == pytest.approx(ratios[1], rel=1e-3)
+
+
+class TestScalarOtherShapes:
+    """Section 9's second sweep: conical mounts and bars that are not lamellar."""
+
+    def test_a_sawtooth_blazes_into_the_order_rcwa_does(self):
+        """An asymmetric bar is what exposes the handedness of t (conventions §3).
+
+        Glass bars 1000 nm tall, a sawtooth over 10 um at 500 nm: RCWA puts
+        0.878 into -1 and 0.001 into +1. With the kernel's sign reversed the
+        scalar model put its 0.92 into +1.
+        """
+        problem = shaped("Glass15", 10000.0, Blazed(blaze_angle=np.degrees(np.arctan(0.1))))
+        ours = scalar.solve(problem, light(), [500.0]).transmission
+        ref = rcwa.solve(problem, light(), [500.0], truncation=90, slices=80).transmission
+        assert ref.order(-1)[0] > 0.8 and ref.order(1)[0] < 0.01
+        assert ours.order(-1)[0] == pytest.approx(ref.order(-1)[0], abs=0.05)
+        assert ours.order(1)[0] < 0.01
+
+    def test_a_glass_sinusoid_matches_rcwa_in_every_order(self):
+        problem = shaped("Glass15", 10000.0, Sinusoidal(depth_fraction=0.06))
+        ours = scalar.solve(problem, light(), [500.0]).transmission
+        ref = rcwa.solve(problem, light(), [500.0], truncation=90, slices=80).transmission
+        for m in (-2, -1, 0, 1, 2):
+            assert ours.order(m)[0] == pytest.approx(ref.order(m)[0], abs=0.003)
+
+    def test_a_conical_mount_keeps_the_unpolarized_first_orders(self):
+        """Glass at gamma 45: 0.2013 in RCWA, 0.2009 here."""
+        problem = bars("Glass15", 10000.0, 600.0)
+        illumination = light(polarization="unpolarized", gamma=45.0)
+        ours = scalar.solve(problem, illumination, [500.0]).transmission
+        ref = rcwa.solve(problem, illumination, [500.0], truncation=90).transmission
+        for m in (-1, 1):
+            assert ours.order(m)[0] == pytest.approx(ref.order(m)[0], abs=0.003)
 
 
 class TestScalarGuards:
