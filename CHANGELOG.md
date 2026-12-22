@@ -10,7 +10,12 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
-## Unreleased
+## 0.6.2 (2026-12-21)
+
+Free-standing bars: a grating's bars can stand in vacuum, optionally on a
+membrane, rather than on a substrate of their own material. RCWA solves
+them exactly and the scalar solver as a thin element. Existing problems
+solve exactly as before.
 
 ### Added
 
