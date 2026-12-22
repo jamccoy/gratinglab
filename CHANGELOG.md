@@ -10,7 +10,11 @@ version is read from `gratinglab.__version__`, and a release commit moves the
 entries under "Unreleased" into a section named for the new version;
 `tests/test_changelog.py` fails if it does not.
 
-## Unreleased
+## 0.6.3 (2026-12-22)
+
+A patch release: asymmetric free-standing bars, in the scalar solver, blaze
+into the order RCWA does rather than its mirror. Symmetric bars and every
+other problem solve exactly as in 0.6.2.
 
 ### Fixed
 
