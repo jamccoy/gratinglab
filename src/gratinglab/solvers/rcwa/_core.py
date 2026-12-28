@@ -29,6 +29,14 @@ __all__ = ["StackSolution", "solve_stack", "incident_field"]
 #: row near one; this only keeps the measure-zero point finite.
 _KZ_FLOOR = 1e-12
 
+#: The same floor inside a homogeneous slab, where it can be higher because
+#: the slab's response is even, and smooth, in ``kz``: moving ``kz`` off zero
+#: by ``f`` changes the answer by ``O(f^2)``, while the S-matrix loses about
+#: ``eps / f`` to cancellation. This is the square root of the double
+#: precision epsilon, about the smallest nonzero ``kz`` that
+#: ``sqrt(eps - kx^2)`` produces by rounding.
+_SLAB_KZ_FLOOR = 1e-8
+
 
 @dataclass(frozen=True, slots=True)
 class _S:
@@ -77,12 +85,14 @@ class StackSolution:
         return self.plane_flux[:, 0]
 
 
-def _kz(epsilon: complex, kx: NDArray, ky: float) -> NDArray[np.complex128]:
+def _kz(
+    epsilon: complex, kx: NDArray, ky: float, floor: float = _KZ_FLOOR
+) -> NDArray[np.complex128]:
     """``sqrt(eps - kx^2 - ky^2)`` on the branch that decays (or propagates) in +z."""
     kz = np.sqrt(complex(epsilon) - kx.astype(np.complex128) ** 2 - ky**2)
     flip = (kz.imag < 0.0) | ((kz.imag == 0.0) & (kz.real < 0.0))
     kz = np.where(flip, -kz, kz)
-    return np.where(np.abs(kz) < _KZ_FLOOR, _KZ_FLOOR + 0j, kz)
+    return np.where(np.abs(kz) < floor, floor + 0j, kz)
 
 
 def _q_homogeneous(epsilon, kx, ky) -> NDArray[np.complex128]:
@@ -103,6 +113,30 @@ def _homogeneous_modes(index: complex, kx, ky):
     return np.eye(len(kappa), dtype=np.complex128), q / kappa[None, :], kappa
 
 
+def _homogeneous_slab_modes(index: complex, kx, ky):
+    """``(W, V, kappa)`` of a homogeneous slab, as p and s waves per harmonic.
+
+    :func:`_homogeneous_modes` spans the same fields with ``W = I``, but its
+    ``V = Q / kz`` is singular where a harmonic runs along the slab
+    (``kz = 0``): the two columns of ``Q`` that belong to the harmonic become
+    parallel there. A semi-infinite region never inverts ``V``; a slab does.
+    Written in p and s waves ``V`` is ``eps / kz`` and ``-kz``, with nothing
+    left to cancel (``docs/theory/rcwa.md`` section 8).
+    """
+    epsilon = complex(index) ** 2
+    kz = _kz(epsilon, kx, ky, _SLAB_KZ_FLOOR)
+    along = np.hypot(kx, ky)
+    still = along == 0.0  # normal to the slab: any pair of axes will do
+    scale = np.where(still, 1.0, along)
+    cos, sin = np.where(still, 1.0, kx / scale), ky / scale
+    p, s = epsilon / kz, -kz
+    w = np.block([[np.diag(cos), np.diag(-sin)], [np.diag(sin), np.diag(cos)]])
+    v = np.block(
+        [[np.diag(-sin * p), np.diag(cos * s)], [np.diag(cos * p), np.diag(sin * s)]]
+    )
+    return w.astype(np.complex128), v, np.concatenate([kz, kz])
+
+
 def _slab_modes(slab: Slab, harmonics: int, kx, ky, factorization):
     """``(W, V, kappa)`` of a patterned slab, from the eigenproblem of ``PQ``.
 
@@ -112,7 +146,7 @@ def _slab_modes(slab: Slab, harmonics: int, kx, ky, factorization):
     backend never passes it.
     """
     if slab.homogeneous:
-        return _homogeneous_modes(slab.background, kx, ky)
+        return _homogeneous_slab_modes(slab.background, kx, ky)
     laurent = fourier_matrix(slab, harmonics, inverse=False)
     exx = (
         fourier_matrix(slab, harmonics, inverse=True)
@@ -202,8 +236,12 @@ def _gap_v(system: _System, kx, ky):
 def _slab_modes_decoupled(system: _System, slab: Slab, harmonics, kx, factorization):
     """``(W, V, kappa)`` of one in-plane polarization in a slab, ``N``-square."""
     if slab.homogeneous:
-        v, kappa = _homogeneous_v(system, slab.background, kx, 0.0)
-        return np.eye(len(kx), dtype=np.complex128), v, kappa
+        epsilon = complex(slab.background) ** 2
+        kz = _kz(epsilon, kx, 0.0, _SLAB_KZ_FLOOR)
+        # TM is p and TE is s here. ``-kz`` rather than ``(kx^2 - eps) / kz``,
+        # which is exactly zero at grazing whatever floor ``kz`` sits on.
+        v = np.diag(epsilon / kz if system.name == "TM" else -kz)
+        return np.eye(len(kx), dtype=np.complex128), v, kz
     laurent = fourier_matrix(slab, harmonics, inverse=False)
     kx_ = np.diag(kx.astype(np.complex128))
     if system.name == "TE":  # Ey: (eps - kx^2) Ey = kappa^2 Ey

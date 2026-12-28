@@ -127,6 +127,20 @@ class TestRcwa:
         assert backed.absorption[0] > bare.absorption[0]
         assert "on epics:C22H10N2O5@1.42 1000 nm" in backed.provenance.notes["support"]
 
+    @pytest.mark.parametrize("polarization", ["TE", "TM"])
+    def test_an_order_running_along_the_membrane_is_solved(self, polarization, tmp_path):
+        """400 nm on a 200 nm period: orders +-1 run along a membrane of index
+        2. Only that wavelength used to stop in TE, with "Singular matrix"."""
+        (tmp_path / "Film2.nk").write_text(
+            "wavelength (nm), n, k\n100, 2.0, 0.0\n3000, 2.0, 0.0\n", encoding="utf-8"
+        )
+        problem = bars("Glass15", 200.0, 100.0, membrane=Membrane(material="Film2", thickness=100.0))
+        wavelengths = [399.9996, 400.0, 400.0004]
+        scan = rcwa.solve(problem, light(polarization=polarization), wavelengths, truncation=10)
+        before, on, after = scan.order(0)
+        assert on == pytest.approx(0.5 * (before + after), abs=2e-9)
+        assert scan.total + scan.transmission.total == pytest.approx(1.0, abs=2e-9)
+
     def test_layers_on_bars_are_refused(self):
         problem = gold().model_copy(update={"layers": (ConformalLayer(material="epics:Ni", thickness=5.0),)})
         with pytest.raises(UnsupportedConfiguration, match="layers on free-standing"):

@@ -21,6 +21,18 @@ entries under "Unreleased" into a section named for the new version;
   the support out, and the Integral and C-method tabs refuse it on the
   Support field rather than from the solve.
 
+### Fixed
+
+- **RCWA stopped, or went wrong, when an order ran exactly along a flat
+  film**: a membrane, or any other uniform slab, whose index equals the
+  order's `sqrt(kx^2 + ky^2)`. In-plane TE raised "Singular matrix", as
+  free-standing bars of 200 nm period on a membrane of index 2 did at 400 nm.
+  A conical mount returned efficiencies wrong by order one there, and by up
+  to 1e-8 a billionth of the wavelength away, with only the conditioning
+  warning to say so. Both now match the neighbouring wavelengths to 2e-10.
+  Other results change by rounding only. `docs/theory/rcwa.md` §8 has the
+  measurements.
+
 ## 0.6.3 (2026-12-22)
 
 A patch release: asymmetric free-standing bars, in the scalar solver, blaze

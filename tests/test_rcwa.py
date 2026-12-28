@@ -192,6 +192,75 @@ class TestLayerStack:
 # ---------------------------------------------------------------------------
 
 
+class TestAnOrderAlongASlab:
+    """An order travelling exactly along a homogeneous slab, ``kz = 0`` in it.
+
+    At normal incidence, first orders at ``wavelength / period = 2`` run along
+    a film of index 2. In-plane TE used to stop there with "Singular matrix",
+    and a conical mount came back wrong by order one. Nothing physical happens
+    at that wavelength, since no order passes off outside the slab, so the
+    answer has to be the closed form where there is one and the mean of its
+    neighbours where there is not.
+    """
+
+    PERIOD, WAVELENGTH = 200.0, 400.0
+    RIDGE = Slab(100.0, 1.0, ((0.25, 0.75, GLASS),))
+
+    def orders(self, ky, polarization, slabs, wavelength=WAVELENGTH):
+        kz0 = np.sqrt(1.0 - ky**2)
+        solution = solve_stack(
+            Stack(1.0, slabs, GLASS),
+            wavelength=wavelength,
+            period=self.PERIOD,
+            kx0=0.0,
+            ky=ky,
+            incidents=[incident_field(polarization, 0.0, ky, kz0)],
+            truncation=8,
+        )
+        return np.concatenate([solution.reflected[0], solution.transmitted[0]])
+
+    def film(self, ky, thickness=120.0):
+        """The film whose first orders have ``kx^2 + ky^2 = index^2``."""
+        return Slab(thickness, complex(np.sqrt(4.0 + ky**2)))
+
+    @pytest.mark.parametrize("polarization", ["TE", "TM"])
+    def test_a_bare_film_is_still_the_airy_formula(self, polarization):
+        film = self.film(0.0)
+        solved = self.orders(0.0, polarization, (film,))
+        expected = airy(film.background, film.thickness, GLASS, np.pi / 2, self.WAVELENGTH)
+        assert solved[8] == pytest.approx(expected[polarization == "TM"], abs=1e-12)
+
+    @pytest.mark.parametrize("above", [True, False], ids=["film-above", "film-below"])
+    @pytest.mark.parametrize("polarization", ["TE", "TM"])
+    @pytest.mark.parametrize("ky", [0.0, 0.3, 0.6], ids=["in-plane", "conical", "steep"])
+    def test_a_grating_on_it_agrees_with_its_neighbours(self, ky, polarization, above):
+        """Measured: 1.3e-10 at worst. Before, a crash in TE, 1e-1 to 5 conical."""
+        film = self.film(ky)
+        slabs = (film, self.RIDGE) if above else (self.RIDGE, film)
+
+        def at(detuning):
+            return self.orders(ky, polarization, slabs, self.WAVELENGTH * (1 + detuning))
+
+        between = 0.5 * (at(1e-6) + at(-1e-6))
+        assert between[8] > 1e-3  # a real reflection, not two zeros agreeing
+        assert at(0.0) == pytest.approx(between, abs=2e-9)
+        # The rounding zone next to it, where kz is tiny rather than zero.
+        for detuning in (1e-15, -1e-15, 1e-13, 1e-11):
+            assert at(detuning) == pytest.approx(between, abs=2e-9)
+
+    @pytest.mark.parametrize("polarization", ["TE", "TM"])
+    def test_the_split_in_plane_solve_is_the_coupled_one(self, polarization):
+        kwargs = dict(
+            wavelength=self.WAVELENGTH, period=self.PERIOD, kx0=0.0, ky=0.0,
+            incidents=[incident_field(polarization, 0.0, 0.0, 1.0)], truncation=8,
+        )
+        stack = Stack(1.0, (self.RIDGE, self.film(0.0)), GLASS)
+        split = solve_stack(stack, decouple=True, **kwargs)
+        coupled = solve_stack(stack, decouple=False, **kwargs)
+        assert split.reflected == pytest.approx(coupled.reflected, abs=2e-9)
+        assert split.transmitted == pytest.approx(coupled.transmitted, abs=2e-9)
+
+
 def lamellar(material, depth=0.3, duty=0.4, period=600.0):
     return Problem(
         period=period,

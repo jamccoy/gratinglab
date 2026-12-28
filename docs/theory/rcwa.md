@@ -410,6 +410,42 @@ from `d = 1e-2` to `1e-8` nm, and the tabulated integral solver finds 0.96 and
 exact point sits within 1.6e-6 of its neighbours. A real step would make `C`
 grow a thousandfold across the sweep.
 
+### An order running along a slab
+
+The same `kz = 0` can occur inside a homogeneous slab, when an order travels
+exactly along it: `kx_m^2 + ky^2 = n^2` for the slab's own index `n`. Nothing
+physical happens there, because no order passes off outside and the slab's
+response is smooth, and even, in `kz`. Only the modes degenerate: the up and
+down waves of that harmonic coincide, and `V = Q kz^-1` is singular whatever
+floor `kz` sits on, because `Q` itself has lost a rank. An external region
+never inverts `V`, but a slab does. Until this was fixed (2026-12-28)
+in-plane TE stopped with "Singular matrix", as free-standing bars of 200 nm
+period on a membrane of index 2 did at 400 nm, and a conical mount returned
+efficiencies wrong by order one, under the conditioning warning.
+
+A homogeneous slab is therefore written in p and s waves, per harmonic, where
+`V` is `eps / kz` and `-kz` and nothing cancels. In-plane those are TM and TE
+already; in a conical mount `W` is the rotation from `(p, s)` to `(Ex, Ey)`.
+Its `kz` has a floor of its own, `1e-8`, the square root of the double
+precision epsilon: higher than the external one because the error it makes is
+second order in it, while the S-matrix loses about `1e-16 / kz` to
+cancellation.
+
+Measured on a glass lamellar (100 nm on a 200 nm period, 400 nm, M = 10) with
+such a film 30, 100 or 1000 nm thick beneath it, against the smooth curve
+through the neighbouring wavelengths:
+
+| `ky` | exactly on it, before | exactly on it, now | 1e-15 to 1e-7 away, before | now |
+|---|---|---|---|---|
+| 0, TE | no answer | 1.1e-11 | 7e-13 | 7e-13 |
+| 0, TM | 4.8e-8 | 5.5e-12 | 1e-12 | 1e-12 |
+| 0.3 | 0.5 to 5 | 1.3e-10 | up to 0.7 | 3e-11 |
+| 0.6 | 0.3 to 4 | 5.6e-11 | up to 3 | 2e-12 |
+
+TM and conical solves still carry the conditioning warning at the exact
+point: `V` holds `1 / kz` there, though the answer no longer depends on it.
+`tests/test_rcwa.py::TestAnOrderAlongASlab` holds all of this.
+
 ### Conditioning
 
 Every dense solve and inverse in `_core` goes through
